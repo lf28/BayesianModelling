@@ -20,6 +20,8 @@ julia site/build_site.jl --deploy     # push site/_site to gh-pages (as one orph
 - **Home page and page bar**: `site/build_index.jl` writes the home page (the CS3105 layout) and adds a
   previous / all / next bar to every notebook page. Titles and descriptions come from each notebook's
   frontmatter (Pluto's "Edit frontmatter" panel, or the `#>` lines at the top of the file).
+- **Banner**: `assets/banner.mp4`, `banner.webm` and `banner.png` (the still, shown when the reader asks
+  for reduced motion), drawn by `assets/make_banner.jl`: four MCMC chains exploring a posterior.
 - **Pluto's frontend** (JavaScript, CSS) is served from the site (`pluto_frontend/`), not from
   cdn.jsdelivr.net, which is unreliable in some countries.
 - **Link check**: after writing the site, the build checks that every link on the home page and every

@@ -1,6 +1,6 @@
 # Build the BayesianModelling website (site/_site) from the exported notebooks in site/build; called by
 # build_site.jl. The layout, CSS and script are those of the CS3105 site (lf28/CS3105, site/build_index.jl):
-# a home page with the sections as tabs in the top bar, a foldable contents panel on the left (a drawer on
+# a home page with a banner and the sections as tabs in the top bar, a foldable contents panel on the left (a drawer on
 # phones), and a previous / all / next bar on every notebook page. Pluto's frontend is served from the site
 # (pluto_frontend/, copied by build_site.jl), not from cdn.jsdelivr.net. Standard library only.
 #
@@ -21,15 +21,15 @@ const LOGO = "https://www.st-andrews.ac.uk/assets/university/brand/logos/standar
 # (id, heading, icon, link label, name in the page bar, "all" label, line under the heading, [(notebook, number)])
 const SECTIONS = [
 	("notes", "Notes", "📖", "Notes", "Chapter", "All notes", "The course material in full, one chapter per topic.", [
-		("section0_julia.jl", "1"),
-		("section1_introduction.jl", "2"),
-		("section2_modelling.jl", "3"),
-		("section3_mcmc.jl", "4"),
-		("section4_turing.jl", "5"),
-		("section5_regressions.jl", "6"),
-		("section6_logistic_regression.jl", "7"),
-		("section7_glm.jl", "8"),
-		("section8_nonlinear.jl", "9"),
+		("section0_julia.jl", "0"),
+		("section1_introduction.jl", "1"),
+		("section2_modelling.jl", "2"),
+		("section3_mcmc.jl", "3"),
+		("section4_turing.jl", "4"),
+		("section5_regressions.jl", "5"),
+		("section6_logistic_regression.jl", "6"),
+		("section7_glm.jl", "7"),
+		("section8_nonlinear.jl", "8"),
 	]),
 	("lectures", "Lecture slides", "🦉", "Slides", "Lecture", "All slides", "The slides of the lectures, in the order they are given; * marks optional material.", [
 		("lectures/lecture_julia.jl", "0"),
@@ -56,6 +56,15 @@ const HOME_TOPICS = [
 	"Probabilistic programming with <code>Turing.jl</code>",
 	"Bayesian linear and logistic regression, generalised linear models and non-linear models",
 ]
+# the banner (files in assets/, drawn by assets/make_banner.jl): four MCMC chains exploring a posterior;
+# the still image is shown instead when the reader asks for reduced motion
+const BANNER_ALT = "Four MCMC chains exploring a posterior distribution: their samples fill in its contours, and the histogram of the samples approaches the posterior's marginal density"
+const BANNER = """<video class="hero-media" autoplay muted loop playsinline poster="assets/banner.png" aria-label="$BANNER_ALT">
+		<source src="assets/banner.webm" type="video/webm">
+		<source src="assets/banner.mp4" type="video/mp4">
+		<img src="assets/banner.png" alt="$BANNER_ALT">
+	</video><img class="hero-still" src="assets/banner.png" alt="$BANNER_ALT">"""
+const BANNER_CAPTION = "Four MCMC chains exploring a posterior: the samples fill in its contours, and their histogram (bottom) approaches its marginal density"
 const TOPICS = Dict{String, String}()      # (for sidebar_list: lectures in several parts; none here)
 
 # ---- the notebooks -----------------------------------------------------------------------------
@@ -548,6 +557,10 @@ function build_index(build, site, notebooks)
 	end
 	shown = [s for s in sections if !isempty(s.items)]
 	isdir(joinpath(build, "pluto_frontend")) && cp(joinpath(build, "pluto_frontend"), joinpath(site, "pluto_frontend"); force = true)
+	mkpath(joinpath(site, "assets"))
+	for f in ("banner.png", "banner.mp4", "banner.webm")             # (not the script that draws them)
+		cp(joinpath(dirname(dirname(abspath(build))), "assets", f), joinpath(site, "assets", f); force = true)
+	end
 
 	tab_rules = join(["\tbody[data-tab=\"$(s.id)\"] #$(s.id) { display: block; }" for s in shown], "\n")
 	navlinks = join(["\t<a class=\"navlink\" href=\"#$(s.id)\">$(s.heading)</a>" for s in shown], "\n")
@@ -581,6 +594,10 @@ $navlinks
 	<a class="navlink contact" href="$REPO_URL">GitHub</a>
 	</span>
 </nav>
+<div class="hero">
+	<div class="banner">$BANNER</div>
+	<p>$BANNER_CAPTION</p>
+</div>
 <div class="scrim"></div>
 <div class="layout">
 <aside class="sidebar">

@@ -36,11 +36,6 @@ using Splines2
 # ╔═╡ 709e2b13-67d2-4e5b-b148-aba16431b0ae
 TableOfContents()
 
-# ╔═╡ 46ea7275-eb7e-4f65-bab9-445a02887064
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-"
-
 # ╔═╡ 81a47ad3-18de-4437-a5b2-c803e7938842
 md"""
 
@@ -70,7 +65,7 @@ y_n &= \beta_0 +\beta_1 \phi_1(\mathbf{x}_n) + \beta_2\phi_2(\mathbf{x}_n) + \ld
 \end{align}
 ```
 
-where ``\varepsilon_n`` are still random white Gaussian noises; and the functions ``\{\phi_k\}_{k=1}^K`` are called **basis function**, and each ``\phi_k`` is
+where ``\varepsilon_n`` are still random white Gaussian noises; and the functions ``\{\phi_k\}_{k=1}^K`` are called **basis functions**, and each ``\phi_k`` is
 * a ``\mathbb{R}^D\rightarrow \mathbb{R}`` function that transforms a ``D`` dimensional input observation ``\mathbf{x}_n`` to a scalar;
 * and the function has to be non-linear.
 """
@@ -92,7 +87,7 @@ By using matrix notation, the regression model with basis expansion can be compa
 ```math
 p(\mathbf{y}|\mathbf{X}, \boldsymbol{\beta}, \sigma^2) = \mathcal{N}_N(\mathbf{y}; \mathbf{\Phi} \boldsymbol{\beta}, \sigma^2\mathbf{I}_N),
 ```
-where ``\mathbf{y} = [y_1, y_2,\ldots,y_N]^\top``, ``\mathbf{I}_{N}`` is a ``N\times N`` identity matrix, and ``\mathbf{X}`` is original ``N\times D`` design matrix where each row corresponds to one observation, and ``D`` is number of input feature:
+where ``\mathbf{y} = [y_1, y_2,\ldots,y_N]^\top``, ``\mathbf{I}_{N}`` is a ``N\times N`` identity matrix, and ``\mathbf{X}`` is the original ``N\times D`` design matrix where each row corresponds to one observation, and ``D`` is the number of input features:
 
 ```math
 \mathbf{X} = \begin{bmatrix}\rule[.5ex]{3.5 ex}{0.5pt} & \mathbf{x}_1^\top & \rule[.5ex]{3.5ex}{0.5pt} \\
@@ -138,7 +133,7 @@ A K-th degree polynomial regression can be achieved by assuming
 ```math
 \phi_k(x) = x^k,\;\; \text{for }k = 0,\ldots, K.
 ``` 
-Note here we have introduced a dummy basis function ``\phi_0(x) = 1`` here to serve as intercept. Substitute in the basis function, we have a non-linear regression 
+Note here we have introduced a dummy basis function ``\phi_0(x) = 1`` here to serve as intercept. Substituting in the basis function, we have a non-linear regression 
 
 ```math
 y_n = \beta_0 + \beta_1 x_n + \beta_2 x_n^2 +\ldots, \beta_K x_n^K.
@@ -193,7 +188,7 @@ Some of the basis functions are plotted below for your reference. It is worth no
 * a location parameter ``\mu_k`` and 
 * a scale parameter ``s``.
 
-Compared with the polynomial basis functions which are *global* functions, the local basis functions are more flexible. To overcome this limitation, one possible solution is to fit multiple polynomial functions in multiple truncated locations (predefined by knots). And the corresponding basis functions are commonly known as **splines functions**.
+Compared with the polynomial basis functions which are *global* functions, the local basis functions are more flexible. To overcome this limitation, one possible solution is to fit multiple polynomial functions in multiple truncated locations (predefined by knots). And the corresponding basis functions are commonly known as **spline functions**.
 
 """
 
@@ -277,7 +272,7 @@ md"""
 
 We choose `RBF` as the basis function and choose basis expansion locations non-parametrically. That means we apply `RBF` basis functions on all input locations. Specifically, ``\mu_n=x_n, s^2=1.0`` are used to generate the expanded design matrix ``\mathbf \Phi``.
 
-This expansion can be accomplished easily in `Julia`. The code below expand the given input vector ``\mathbf{X}``, which is a ``N`` element vector to a ``N\times (N+1)`` design matrix ``\mathbf\Phi``.
+This expansion can be accomplished easily in `Julia`. The code below expands the given input vector ``\mathbf{X}``, which is a ``N`` element vector to a ``N\times (N+1)`` design matrix ``\mathbf\Phi``.
 """
 
 # ╔═╡ e21db2b0-2c2f-4bfd-9e5a-05b06db4d0fe
@@ -303,7 +298,7 @@ end;
 
 # ╔═╡ 2a0c544f-0442-41d7-84b7-b716b2a909ec
 md"""
-Next, we apply the frequentist maximum likelihood estimation (MLE) method (a.k.a. ordinary least square for linear regression) to fit the model with the new design matrix ``\mathbf\Phi`` and the output ``\mathbf y``.
+Next, we apply the frequentist maximum likelihood estimation (MLE) method (a.k.a. ordinary least squares for linear regression) to fit the model with the new design matrix ``\mathbf\Phi`` and the output ``\mathbf y``.
 """
 
 # ╔═╡ bf7857fd-1b69-4f54-86b7-4f6082081693
@@ -350,7 +345,7 @@ md"""
 
 Since the model is still linear after fixed basis expansion, the Bayesian model specified before can be immediately reused here.  Take regression as an example, a Bayesian model with Gaussian priors on the regression parameter can be specified as follows:
 
-!!! infor "Bayesian linear regression"
+!!! info "Bayesian linear regression"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(0, v_0^{\beta_0})\\
@@ -386,7 +381,7 @@ However, the Bayesian approach offers us an alternative more principled approach
 For our regression problem, the prior scale parameter ``\lambda`` controls the complexity of the regression. It, therefore, makes better sense to let the data determine its value. Since ``\lambda`` is a positive real value, a suitable prior is ``\texttt{HalfCauchy}(1)``.
 
 
-!!! infor "Hierarchical Bayesian linear regression"
+!!! info "Hierarchical Bayesian linear regression"
 	```math
 	\begin{align}
 	\text{Hyper-prior: }\;\;\;\;\;\;\;\lambda  &\sim \texttt{HalfCauchy}(1.0)  \\
@@ -553,7 +548,7 @@ boxplot("β" .* string.([18:-1:1]'...), βs_samples, leg=false, permute=(:x, :y)
 # ╔═╡ 100d76d5-61ed-4e78-8103-a450b3834647
 md"""
 
-It can be observed that the majority of the parameters are close to zero except for a handful of parameters, such as ``\beta_8, \beta_9, \beta_{11}, \beta_{12}``, which corresponds to the 8-th, 9-th, 11-th and 12-th observations' basis functions (check the plot below). In other words, the corresponding basis (or input features) are considered more important in predicting the target. And the *importance* is automatically determined by the Bayesian algorithm. 
+It can be observed that the majority of the parameters are close to zero except for a handful of parameters, such as ``\beta_8, \beta_9, \beta_{11}, \beta_{12}``, which correspond to the 8-th, 9-th, 11-th and 12-th observations' basis functions (check the plot below). In other words, the corresponding bases (or input features) are considered more important in predicting the target. And the *importance* is automatically determined by the Bayesian algorithm. 
 
 
 The posterior means of the 18 parameters are plotted below together with the observed data and their corresponding basis functions. The important bases, *i.e.* ``\beta_d`` estimated with larger magnitudes, are highlighted.
@@ -594,7 +589,7 @@ p(\mu_\ast |\mathbf{x}_\ast, \mathcal{D}) &= \int p(\mu_\ast|\boldsymbol{\beta},
 &\approx \frac{1}{R} \sum_{r=1}^R \boldsymbol{\phi}_\ast^\top \boldsymbol{\beta}^{(r)},
 \end{align}
 ```
-where ``\{\boldsymbol{\beta}^{(r)}\}_r`` are the MCMC posterior samples. In other words, there are ``R`` models, each indexed by the MCMC samples, that make contributions to the prediction. Bayesian simple takes the average of them. The ensemble prediction idea is illustrated below. The posterior mean of the regression function ``\mathbb E[\mu^{(r)}(x_\ast)|\mathcal{D}]`` (the thick solid line) is plotted with a few individual models' predictions (gray lighter lines).
+where ``\{\boldsymbol{\beta}^{(r)}\}_r`` are the MCMC posterior samples. In other words, there are ``R`` models, each indexed by the MCMC samples, that make contributions to the prediction. Bayesian simply takes the average of them. The ensemble prediction idea is illustrated below. The posterior mean of the regression function ``\mathbb E[\mu^{(r)}(x_\ast)|\mathcal{D}]`` (the thick solid line) is plotted with a few individual models' predictions (grey lighter lines).
 
 """
 
@@ -693,7 +688,7 @@ predict(pred_model,  chain_bayes_class)
 """
 
 # ╔═╡ eaaaaf70-78f5-4da7-a3c4-b10757702991
-md"The Bayesian's expected predictions are plotted below together with the Frequentists prediction. It can be observed that Bayesian prediction is more reasonable. 
+md"The Bayesian's expected predictions are plotted below together with the Frequentist's prediction. It can be observed that Bayesian prediction is more reasonable. 
 
 * a circular decision boundary is formed (check the .5 contour line) rather than an irregular one
 * the prediction is no longer black and white; 
@@ -3925,7 +3920,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─00581558-cd4e-4a98-9fd7-82bcd9de6561
 # ╟─f49dc24c-2220-11ed-0ff2-2df7e9f3a0cf
 # ╟─709e2b13-67d2-4e5b-b148-aba16431b0ae
-# ╟─46ea7275-eb7e-4f65-bab9-445a02887064
 # ╟─2c50b998-12e7-4bba-a29c-5b892aa1612a
 # ╟─81a47ad3-18de-4437-a5b2-c803e7938842
 # ╟─7f290bd5-06be-4627-b34a-4748521c48e8

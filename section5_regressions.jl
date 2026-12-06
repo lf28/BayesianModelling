@@ -28,19 +28,12 @@ end;
 # ╔═╡ c1026d6b-4e2e-4045-923e-eb5886b45604
 TableOfContents()
 
-# ╔═╡ 13cbb8af-9857-43c1-902c-52ccdbe02384
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section6_logistic_regression.html)
-"
-
 # ╔═╡ 4ed16d76-2815-4f8c-8ab0-3819a03a1acc
 md"""
 
 # Bayesian linear regressions
 
-Supervised learning in general is to predict a *dependent variable* ``Y`` based on *covariate features* ``X``. In other words, it tries to access how ``X`` affects ``Y``. Depending on the value type of the labelled targets ``Y``, the analysis can be further classified as *regression* and *classification*. When ``Y`` can take a spectrum of continuous values, such as real value, the learning task is known as regression. When ``Y`` take discrete choices, the task is commonly referred to as classification.
+Supervised learning in general is to predict a *dependent variable* ``Y`` based on *covariate features* ``X``. In other words, it tries to assess how ``X`` affects ``Y``. Depending on the value type of the labelled targets ``Y``, the analysis can be further classified as *regression* and *classification*. When ``Y`` can take a spectrum of continuous values, such as real value, the learning task is known as regression. When ``Y`` takes discrete choices, the task is commonly referred to as classification.
 
 
 In this chapter, we consider the case of ``Y`` being real-valued, ``Y\in \mathbb{R}``, *i.e.* regression. And leave the discussion on other general cases such as ``Y\in \{\texttt{true}, \texttt{false}\}`` or ``Y\in \{0,1,2,\ldots\}`` in the following chapters. We will first briefly review the Frequentist's regression model and then move on to introduce the Bayesian treatment. From a modelling perspective, the Bayesian model is almost the same as the Frequentist's model except for the additional prior distributions. It turns out the additional prior not only offers a way to incorporate the modeller's prior expert knowledge but also has a *regularisation* effect in estimating the model parameters.
@@ -53,7 +46,7 @@ md"""
 ## Frequentist's linear regression
 
 
-Firstly, we recap the Frequentist's regression model. A typical regression model assumes each observation ``y_n`` is generated based on some deterministic transformation of the independent variable ``\mathbf{x}_n \in \mathbb{R}^D`` plus and some observation noise ``\varepsilon_n``:
+Firstly, we recap the Frequentist's regression model. A typical regression model assumes each observation ``y_n`` is generated based on some deterministic transformation of the independent variable ``\mathbf{x}_n \in \mathbb{R}^D`` plus some observation noise ``\varepsilon_n``:
 
 ```math
 y_n =  \mu(\mathbf{x}_n) + \varepsilon_n
@@ -67,7 +60,7 @@ The deterministic function ``\mu`` is usually assumed to be linear:
 
 $$\mu(\mathbf x_n) = \beta_0 + \mathbf{x}_n^\top \boldsymbol{\beta}_1 ,$$ 
 
-where ``\beta_0`` is called intercept and ``\boldsymbol{\beta}_1 \in \mathbb{R}^D`` determine linear relationship between ``\mathbf{x}`` and ``y``. Since ``\mu`` is a linear function, the regression is called **linear regression**. 
+where ``\beta_0`` is called intercept and ``\boldsymbol{\beta}_1 \in \mathbb{R}^D`` determines the linear relationship between ``\mathbf{x}`` and ``y``. Since ``\mu`` is a linear function, the regression is called **linear regression**. 
 """
 
 # ╔═╡ 8f95b8c8-70a0-471a-be06-3b020db667b3
@@ -78,14 +71,14 @@ The Frequentist's model above can also be equivalently written as:
 ```math
 p(y_n|\mathbf{x}_n, \boldsymbol{\beta}, \sigma^2) = \mathcal{N}(y_n; \beta_0+\mathbf{x}_n^\top \boldsymbol{\beta}_1, \sigma^2),
 ```
-where ``\boldsymbol{\beta}^\top = [\beta_0, \boldsymbol{\beta}_1]`` is used to denote the both the intercept and regression parameters. In other words, a **likelihood model** for the observed data ``\mathbf{y} = \{y_n\}`` for ``n=1,\ldots, N``. And each ``y_n`` is Gaussian distributed with mean $\beta_0+\mathbf{x}_n^\top \boldsymbol{\beta}_1$ and variance $\sigma^2$. The model also assumes the independent variables ``\mathbf{x}_n`` are fixed (i.e. non-random).
+where ``\boldsymbol{\beta}^\top = [\beta_0, \boldsymbol{\beta}_1]`` is used to denote both the intercept and regression parameters. In other words, a **likelihood model** for the observed data ``\mathbf{y} = \{y_n\}`` for ``n=1,\ldots, N``. And each ``y_n`` is Gaussian distributed with mean $\beta_0+\mathbf{x}_n^\top \boldsymbol{\beta}_1$ and variance $\sigma^2$. The model also assumes the independent variables ``\mathbf{x}_n`` are fixed (i.e. non-random).
 
 By using matrix notation, the above model can be compactly written as:
 
 ```math
 p(\mathbf{y}|\mathbf{X}, \boldsymbol{\beta}, \sigma^2) = \mathcal{N}_N(\mathbf{y}; \beta_0 \mathbf{1}_N + \mathbf{X} \boldsymbol{\beta}_1, \sigma^2\mathbf{I}_N),
 ```
-where ``\mathbf{y} = [y_1, y_2,\ldots,y_N]^\top, \mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_n]^\top``, ``\mathbf{1}_N=[1, \ldots, 1]^\top`` is a ``N\times 1`` column vector of ones and ``\mathbf{I}_{N}`` is a ``N\times N`` identity matrix.
+where ``\mathbf{y} = [y_1, y_2,\ldots,y_N]^\top, \mathbf{X} = [\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_n]^\top``, ``\mathbf{1}_N=[1, \ldots, 1]^\top`` is an ``N\times 1`` column vector of ones and ``\mathbf{I}_{N}`` is an ``N\times N`` identity matrix.
 
 The likelihood assumption is illustrated below for a simple linear regression model with a one-dimensional predictor, i.e. ``D=1``. Conditioning on where ``x_n`` is, ``y_n`` is Gaussian distributed with a mean determined by the regression line and an observation variance ``\sigma^2``.
 
@@ -139,7 +132,7 @@ where we have assumed ``\sigma^2`` is known.
 ")
 
 # ╔═╡ effcd3d2-ba90-4ca8-a69c-f1ef1ad697ab
-md"We use `GLM.jl` to fit the OLS estimation based on the simulated data. The estimated model and true model is shown below."
+md"We use `GLM.jl` to fit the OLS estimation based on the simulated data. The estimated model and true model are shown below."
 
 # ╔═╡ af404db3-7397-4fd7-a5f4-0c812bd90c4a
 begin
@@ -260,7 +253,7 @@ where the hyper-parameters ``m_0^{\beta_0}, v_0^{\beta_0}`` can be specified bas
 
 *Data-dependent hyper-parameter:* e.g. ``\mathcal{N}(m_0^{\beta_0}={\bar{\mathbf{y}}}, v_0^{\beta_0}= 2.5^2 \sigma_{\mathbf{y}}^2 )``
 
-* the corresponding prior on ``\beta_0`` centres around the sample average ``\bar{\mathbf{y}}`` with variance 2.5 times the standard deviation of ``\bar{\mathbf{y}}``
+* the corresponding prior on ``\beta_0`` centres around the sample average ``\bar{\mathbf{y}}`` with standard deviation 2.5 times the standard deviation of ``\mathbf{y}``
 * covering a wide range of possible values, the prior is a weakly informative prior
 
 
@@ -268,7 +261,7 @@ where the hyper-parameters ``m_0^{\beta_0}, v_0^{\beta_0}`` can be specified bas
 
 
 * the prior guess centres around ``0`` but with a great amount of uncertainty (very large variance)
-* the zero prior mean here encourages the posterior shrinks towards 0 (but very weakly).
+* the zero prior mean here encourages the posterior to shrink towards 0 (but very weakly).
 
 
 """
@@ -287,7 +280,7 @@ $$p(\boldsymbol{\beta}_1) = \mathcal N_{D}(\mathbf m_0^{\boldsymbol{\beta}_1}, \
 
 where the hyper-parameters are usually set data-independently:
 
-* ``\mathbf{m}_0^{\boldsymbol{\beta}_1}=\mathbf{0}``, the prior encourages the posterior shrinks towards zeros, which has a regularisation effect
+* ``\mathbf{m}_0^{\boldsymbol{\beta}_1}=\mathbf{0}``, the prior encourages the posterior to shrink towards zeros, which has a regularisation effect
 * ``\mathbf{V}_0^{\boldsymbol{\beta}_1} = v_0 \mathbf{I}_D``, *i.e.* a diagonal matrix with a common variance ``v_0``; 
     * the common variance ``v_0`` is often set to a large number, *e.g.``v_0=10^2``* to impose a vague prior. 
 
@@ -295,7 +288,7 @@ where the hyper-parameters are usually set data-independently:
 **Prior for the observation variance ``p(\sigma)``**
 
 
-``\sigma^2 >0`` is a positive real number, a good choice is truncated real-valued distribution, where the negative part is truncated, such as ``\texttt{Half-Cauchy}`` (Some ``\texttt{Half-Cauchy}`` distributions are plotted below): 
+``\sigma^2 >0`` is a positive real number, a good choice is a truncated real-valued distribution, where the negative part is truncated, such as ``\texttt{Half-Cauchy}`` (Some ``\texttt{Half-Cauchy}`` distributions are plotted below): 
 
 $$p(\sigma^2) = \texttt{HalfCauchy}(s_0^{\sigma^2});$$ 
 
@@ -317,7 +310,7 @@ md"""
 To put everything together, a fully-specified (data independent) Bayesian model is summarised below.
 
 
-!!! infor "Bayesian linear regression"
+!!! info "Bayesian linear regression"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -339,7 +332,7 @@ md"""
 # ╔═╡ b433c147-f547-4234-9817-2b29e7d57219
 md"""
 
-Setting the prior's mean to zero, *i.e.* ``\mathbf{m}_0^{\beta_1}= \mathbf{0}``, seems an arbitrary choice. However, it can be justified from a regularisation perspective. For regression problems with many predictors, the regression model can be too flexible. In some extreme cases, the regression model can be under-determined, *i.e.* the number of predictors is greater than the number of observations. For problems like this, the ordinary OLS estimator is not stable or not even existed. 
+Setting the prior's mean to zero, *i.e.* ``\mathbf{m}_0^{\beta_1}= \mathbf{0}``, seems an arbitrary choice. However, it can be justified from a regularisation perspective. For regression problems with many predictors, the regression model can be too flexible. In some extreme cases, the regression model can be under-determined, *i.e.* the number of predictors is greater than the number of observations. For problems like this, the ordinary OLS estimator is not stable or does not even exist. 
 
 
 By introducing a zero-mean Gaussian prior for ``\boldsymbol{\beta}``, the log posterior density becomes:
@@ -365,7 +358,7 @@ The prior is
 
 $$p(\boldsymbol{\beta}) = \mathcal{N}(\mathbf{0}, v_0 \mathbf{I}) = \frac{1}{\sqrt{(2\pi)^d |v_0 \mathbf{I}|}} \text{exp}\left (-\frac{1}{2v_0 }\boldsymbol{\beta}^\top \boldsymbol{\beta} \right ).$$ 
 
-Take the log and add the log-likelihood function, we have
+Taking the log and adding the log-likelihood function, we have
 
 ```math
 \begin{align}
@@ -421,7 +414,7 @@ An animation is created below to demonstrate the posterior update equation. The 
 p\left(\begin{bmatrix}\beta_0\\ \beta_1\end{bmatrix}\right) = \mathcal{N}\left (\begin{bmatrix}0\\ 0\end{bmatrix}, \begin{bmatrix}10^2& 0 \\ 0 & 10^2\end{bmatrix}\right).
 ```
 
-The posterior distribution is then updated sequentially with the first 10 observations. As can be observed, initially the prior distribution is circular and covers a wide range of possible values. With more data observed, the posterior quickly converges to the posterior centre: ``[3,3]^\top``. Also, note the shrinking posterior variance (or increasing estimation precision) as more data is observed.
+The posterior distribution is then updated sequentially with the first 10 observations. As can be observed, initially the prior distribution is circular and covers a wide range of possible values. With more data observed, the posterior quickly converges to the true parameter: ``[3,3]^\top``. Also, note the shrinking posterior variance (or increasing estimation precision) as more data is observed.
 """
 
 # ╔═╡ 71bb2994-7fd2-4e11-b2f1-d88b407f86c1
@@ -472,7 +465,7 @@ Defining ``\tilde{\mathbf{V}}^{-1} = \frac{1}{\sigma^2}\mathbf{X}^\top \mathbf{X
 ```
 Therefore, the posterior mean is a matrix-weighted average between the prior guess ``\mathbf{m}_0`` and the MLE estimator ``\hat{\boldsymbol{\beta}}``; and the weights are ``\mathbf{V}_0^{-1}``, the precision of the prior guess, and ``\tilde{\mathbf{V}}^{-1}`` the precision for the MLE. If the prior mean is zero, *i.e.* ``\mathbf{m}_0 =\mathbf{0}``, the posterior mean as an average will shrink towards ``\mathbf{0}``.
 
-This can be understood better to consider some de-generate examples. Assume ``D=1``, and both the intercept and observation noise's variance are known, say ``\beta_0=0, \sigma^2=1``. The posterior degenerates to 
+This can be understood better by considering some degenerate examples. Assume ``D=1``, and both the intercept and observation noise's variance are known, say ``\beta_0=0, \sigma^2=1``. The posterior degenerates to 
 
 
 ```math
@@ -513,7 +506,7 @@ y_n &\sim \mathcal{N}(\mu_n, \sigma^2).
 \end{align}
 ```
 
-Note that we have just replaced all the multivariate assumptions for ``\beta_1`` with its uni-variant equivalent.
+Note that we have just replaced all the multivariate assumptions for ``\beta_1`` with its uni-variate equivalent.
 """
 
 # ╔═╡ 632575ce-a1ce-4a36-95dc-010229367446
@@ -599,10 +592,10 @@ end;
 
 # ╔═╡ 08f7be6d-fda9-4013-88f5-92f1b5d26336
 md"""
-The posterior's means for the three unknowns are around $(round(b0; digits=2)) and $(round(b1; digits=2)), which are almost the same as the OLS estimators, which are expected since very weak-informative priors have been used.
+The posterior's means for the two regression parameters are around $(round(b0; digits=2)) and $(round(b1; digits=2)), which are almost the same as the OLS estimators, which is expected since very weak-informative priors have been used.
 
-!!! information "Bayesian inference under weak priors"
-	As a rule thumb, when non-informative or weak-informative priors are used, the Bayesian inference's posterior mean should be similar to the Frequentist estimators.
+!!! info "Bayesian inference under weak priors"
+	As a rule of thumb, when non-informative or weak-informative priors are used, the Bayesian inference's posterior mean should be similar to the Frequentist estimators.
 """
 
 # ╔═╡ ab77aef9-920c-423a-9ce0-2b5adead1b7f
@@ -652,7 +645,7 @@ and then the empirical distribution of the simulated data is compared against th
 # ╔═╡ 74a9a678-60b9-4e3f-97a2-56c8fdc7094f
 md"""
 
-To simulate the pseudo data, we first create a dummy `Turing` with the targets filled with `missing` types. And then use `predict()` method to simulate the missing data.
+To simulate the pseudo data, we first create a dummy `Turing` model with the targets filled with `missing` types. And then use `predict()` method to simulate the missing data.
 """
 
 # ╔═╡ 435036f6-76fc-458b-b0eb-119de02eabb7
@@ -775,7 +768,7 @@ end;
 Turing.summarystats(chain_adv) |> DataFrame
 
 # ╔═╡ 6a330f81-f581-4ccd-8868-8a5b22afe9b8
-md"As can be seen from the summary, the Bayesian results are very similar to the Frequentists again: the posterior means are close to the OLS estimators. By checking the posterior's 95% credible intervals, we can conclude again newspaper (with a 95% credible interval between -0.013 and 0.011) is not an effective method, which is in agreement with the frequentist's result. The trace and density plot of the posterior samples are listed below for reference."
+md"As can be seen from the summary, the Bayesian results are very similar to the Frequentists again: the posterior means are close to the OLS estimators. By checking the posterior's 95% credible intervals, we can conclude again newspaper (with a 95% credible interval between -0.013 and 0.011) is not an effective method, which is in agreement with the frequentist's result. The trace and density plots of the posterior samples are listed below for reference."
 
 # ╔═╡ b1f6c262-1a2d-4973-bd1a-ba363bcc5c41
 plot(chain_adv)
@@ -868,7 +861,7 @@ $(begin
 plot(-10:.1:10, (x)-> log(1+exp(x)), label=L"\ln(1+\exp(x))", legend=:topleft, lw=2, size=(400,300))
 end)
 
-``\texttt{Softplus}`` function takes any real-value as input and outputs a positive number, which satisfies our requirement. Note that one can also simply use ``\exp(\cdot)`` instead, which is also a ``\mathbb{R} \rightarrow \mathbb{R}^+`` transformation.
+``\texttt{Softplus}`` function takes any real value as input and outputs a positive number, which satisfies our requirement. Note that one can also simply use ``\exp(\cdot)`` instead, which is also a ``\mathbb{R} \rightarrow \mathbb{R}^+`` transformation.
 """
 
 # ╔═╡ 85ae4791-6262-4f07-9796-749982e00fec
@@ -928,7 +921,7 @@ end
 md"""
 #### Use `generated_quantities()`
 
-**Analyse internel hidden values.** ``\sigma, \mu`` are of importance in evaluating the model. They represent the observation noise scale and regression-line's expectation respectively. Recall that they depend on the independent variable *TV* and the unknown model parameters ``\gamma_0, \gamma_1, \beta_0, \beta_1`` via deterministic functions
+**Analyse internal hidden values.** ``\sigma, \mu`` are of importance in evaluating the model. They represent the observation noise scale and regression-line's expectation respectively. Recall that they depend on the independent variable *TV* and the unknown model parameters ``\gamma_0, \gamma_1, \beta_0, \beta_1`` via deterministic functions
 ```math
 \sigma(\texttt{TV}) = \ln(1+ \exp(\gamma_0 +\gamma_1 \texttt{TV})).
 ```
@@ -944,7 +937,7 @@ To gain deeper insights into the inference results, we can analyse the posterior
 p(\sigma|\texttt{TV}, \mathcal{D}),\;\; p(\mu|\texttt{TV}, \mathcal{D}). 
 ```
 
-Based on the Monte Carlo principle, their posterior distributions can be empirically approximated based on their posterior samples, which can be subsequently computed based on the MCMC samples ``\{\gamma_0^{(r)}, \gamma_1^{(r)}\}_{r=1}^R``, and ``\{\beta_0^{(r)},\beta_0^{(r)}\}_{r=1}^R`` respectively.
+Based on the Monte Carlo principle, their posterior distributions can be empirically approximated based on their posterior samples, which can be subsequently computed based on the MCMC samples ``\{\gamma_0^{(r)}, \gamma_1^{(r)}\}_{r=1}^R``, and ``\{\beta_0^{(r)},\beta_1^{(r)}\}_{r=1}^R`` respectively.
 
 
 Take ``\sigma`` for example, its posterior can be approximated based on ``\{\gamma_0^{(r)}, \gamma_1^{(r)}\}_{r=1}^R`` by an empirical distribution:
@@ -955,7 +948,7 @@ p(\sigma |\texttt{TV}, \mathcal{D}) \approx \frac{1}{R} \sum_{r=1}^R \delta_{\si
 where 
 
 
-$$\sigma^{(r)}_{\texttt{TV}} =\ln(1+ \exp( \gamma_0^{(r)} +\gamma_1^{(r)} \texttt{TV})).$$ and ``\delta_{x}`` is a Dirac measured at ``x``. The posterior mean can then be approximated by the Monte Carlo average:
+$$\sigma^{(r)}_{\texttt{TV}} =\ln(1+ \exp( \gamma_0^{(r)} +\gamma_1^{(r)} \texttt{TV})).$$ and ``\delta_{x}`` is a Dirac measure at ``x``. The posterior mean can then be approximated by the Monte Carlo average:
 
 ```math
 \mathbb{E}[\sigma|\mathcal{D}, \texttt{TV}] \approx \frac{1}{R} \sum_{r=1}^R \sigma^{(r)}_{\texttt{TV}}.
@@ -1078,7 +1071,7 @@ end
 md"""
 ### Handle outlier -- Bayesian robust linear regression
 
-A handful of outliers might skew the final OLS estimation. For example, some outliers were added to the simulated dataset we consider earlier. The new dataset is plotted together with the estimated OLS estimated model. The model now deviates a lot from the ground true model.
+A handful of outliers might skew the final OLS estimation. For example, some outliers were added to the simulated dataset we considered earlier. The new dataset is plotted together with the OLS estimated model. The model now deviates a lot from the ground truth model.
 """
 
 # ╔═╡ ee37602c-229c-4709-8b29-627d32a25823
@@ -1107,7 +1100,7 @@ md"""
 To deal with outliers, classic frequentist's methods might either suggest identifying and removing the outliers or deriving a new estimator to accommodate the outlier. Bayesian's approach is more consistent: modify the modelling assumption.
 
 
-One way to achieve **robust Bayesian regression** is to assume the dependent observation is generated with Cauchy noise rather than Gaussian. As demonstrated below, a Cauchy distribution has heavier tails than its Gaussian equivalence, which makes Cauchy more resilient to outliers.
+One way to achieve **robust Bayesian regression** is to assume the dependent observation is generated with Cauchy noise rather than Gaussian. As demonstrated below, a Cauchy distribution has heavier tails than its Gaussian equivalent, which makes Cauchy more resilient to outliers.
 """
 
 # ╔═╡ 36fb8291-fea9-4f9f-ac52-a0eb61c2c8a8
@@ -1121,7 +1114,7 @@ md"""The robust Bayesian regression model can be specified by replacing the Gaus
 
 
 
-!!! infor "Bayesian robust linear regression"
+!!! info "Bayesian robust linear regression"
 	```math
 	\begin{align}
 	\text{Priors: }\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -1187,13 +1180,6 @@ The MCMC chain of the robust analysis is also listed below. Recall the true regr
 
 # ╔═╡ 9fdaefb8-28b4-4b70-8412-1275dc1ed224
 Turing.summarystats(chain_robust)
-
-# ╔═╡ 5193f5aa-91b3-493e-9ecd-8f1865b13f3a
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section6_logistic_regression.html)
-"
 
 # ╔═╡ 139b5acb-c938-4fc9-84a5-fdcbd697b9da
 md"""
@@ -4141,7 +4127,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─e2f564ae-b741-4532-be01-9255a235793e
 # ╟─da388a86-19cb-11ed-0c64-95c301c27153
 # ╟─c1026d6b-4e2e-4045-923e-eb5886b45604
-# ╟─13cbb8af-9857-43c1-902c-52ccdbe02384
 # ╟─4ed16d76-2815-4f8c-8ab0-3819a03a1acc
 # ╟─c8547607-92be-4700-9468-863798c2ddce
 # ╟─8f95b8c8-70a0-471a-be06-3b020db667b3
@@ -4241,7 +4226,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─e585393f-e1bd-4199-984f-5a09745171cf
 # ╟─40f528f0-acca-43ff-a500-16aeb97898c8
 # ╟─9fdaefb8-28b4-4b70-8412-1275dc1ed224
-# ╟─5193f5aa-91b3-493e-9ecd-8f1865b13f3a
 # ╟─139b5acb-c938-4fc9-84a5-fdcbd697b9da
 # ╟─969df742-bc8a-4e89-9e5e-62cb9e7c2215
 # ╟─00000000-0000-0000-0000-000000000001

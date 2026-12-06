@@ -43,13 +43,6 @@ using StatsModels
 # ╔═╡ 623efa9d-485d-4d9c-8e6d-aedb7dcbc00d
 TableOfContents()
 
-# ╔═╡ cc95fefe-9aee-4f16-97bd-9a0b8d09267e
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section8_nonlinear.html)
-"
-
 # ╔═╡ 0e52bc27-41e9-4361-a036-77eee3774e46
 md"""
 # Bayesian generalised linear models
@@ -58,10 +51,10 @@ Logistic regression can be viewed as a specific kind of generalised regression w
 
 
 
-From a data generation perspective, we can simply choose the appropriate likelihood function such that the support matches the target's data type. For example, for real-valued data, a Gaussian is a good choice, while for binary data, a `Bernoulli` is a natural choice. In classific frequentist statistical terms, such a flexible regression model is called **generalised linear model** (GLM).
+From a data generation perspective, we can simply choose the appropriate likelihood function such that the support matches the target's data type. For example, for real-valued data, a Gaussian is a good choice, while for binary data, a `Bernoulli` is a natural choice. In classic frequentist statistical terms, such a flexible regression model is called **generalised linear model** (GLM).
 
 
-In this chapter, we are going to see how Bayesian GLMs can be used to do more flexible regression modelling. We will recap the frequentist's models first and then extend them to their Bayesian equivalences.
+In this chapter, we are going to see how Bayesian GLMs can be used to do more flexible regression modelling. We will recap the frequentist's models first and then extend them to their Bayesian equivalents.
 
 ## A recap on frequentist's GLMs
 
@@ -101,7 +94,7 @@ md"
 p(y_n|\mathbf{x}_n, \boldsymbol{\beta}) = \texttt{Bernoulli}(y_n; \sigma(\beta_0+\mathbf{x}_n^\top \boldsymbol{\beta}_1)).
 ``` 
 
-Since the bias of a Bernoulli distribution should be between 0 and 1, a suitable (inverse) link function is logistic function: ``g^{-1}(\mu) = \sigma(\mu)``, which is a ``\mathbb{R} \rightarrow [0,1]`` deterministic transformation.
+Since the bias of a Bernoulli distribution should be between 0 and 1, a suitable (inverse) link function is the logistic function: ``g^{-1}(\mu) = \sigma(\mu)``, which is a ``\mathbb{R} \rightarrow [0,1]`` deterministic transformation.
 "
 
 # ╔═╡ 73c61d37-9c26-43b7-ae99-9a79c6fe9804
@@ -133,7 +126,7 @@ To fully specify a Bayesian model, we only need to add a prior distribution for 
 
 A general Bayesian GLM model therefore can be specified as:
 
-!!! infor "Bayesian GLMs"
+!!! info "Bayesian GLMs"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -196,7 +189,7 @@ for ``n=1,2,\ldots, N`` observations. Note that the transformed rate ``e^{\beta_
 
 # ╔═╡ ad45d197-0bae-4145-92b9-3b28064a692c
 md"""
-### An real-world counting data problem
+### A real-world counting data problem
 
 
 
@@ -273,7 +266,7 @@ md"""
 # ╔═╡ 3b02812e-bd5f-47d2-89e2-3deb6f243562
 md"""
 
-Most GLMs employ non-linear link functions, which can be problematic for a MCMC sampler to mix. It is therefore a common practice to standardise the numerical features such that they have zero means and unit variances.
+Most GLMs employ non-linear link functions, which can be problematic for an MCMC sampler to mix. It is therefore a common practice to standardise the numerical features such that they have zero means and unit variances.
 """
 
 # ╔═╡ a422af52-c350-45a0-a886-59a8e71b62ba
@@ -296,9 +289,9 @@ md"""
 # ╔═╡ eac559ce-b05f-4b91-84b8-ed1f57a53c66
 md"""
 
-Based on the general Bayesian GLM model, we only need to subsitute in the required Poisson likelihood for ``\mathcal{P}`` and its associated (inverse) link function ``g^{-1}``, which is an exponential function. The final model is listed below.
+Based on the general Bayesian GLM model, we only need to substitute in the required Poisson likelihood for ``\mathcal{P}`` and its associated (inverse) link function ``g^{-1}``, which is an exponential function. The final model is listed below.
 
-!!! infor "Bayesian Poisson regression"
+!!! info "Bayesian Poisson regression"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -311,7 +304,7 @@ Based on the general Bayesian GLM model, we only need to subsitute in the requir
 	```
 
 The model can be easily ported to `Turing`. Here we have assumed 
-* the prior mean are all zeros, i.e. ``m_0^{\beta_0}=0``, ``\mathbf{m}_0^{\beta}=\mathbf{0}``
+* the prior means are all zeros, i.e. ``m_0^{\beta_0}=0``, ``\mathbf{m}_0^{\beta}=\mathbf{0}``
 * the prior variances are set to ``1``; 
   * since all features have been standardised, the prior variance should be weak-informative enough (we will carry out predictive checks at the end to make sure the prior parameters are reasonable)
 """
@@ -366,7 +359,7 @@ end;
 # ╔═╡ 7fe35625-4796-4240-bcdd-03aef6ade093
 md"""
 
-The inference results look similar to the frequentist method. However, the posterior means are shrinked a little bit towards zero, the prior's mean. The credible intervals also show that all three predictors' parameters are not likely to be zeros, which is in agreement with the frequentist's test result.
+The inference results look similar to the frequentist method. However, the posterior means are shrunk a little bit towards zero, the prior's mean. The credible intervals also show that all three predictors' parameters are not likely to be zeros, which is in agreement with the frequentist's test result.
 """
 
 # ╔═╡ 1a949d5a-2795-4974-8ae9-83a4e3c7fc90
@@ -378,7 +371,7 @@ plot(chain_poisson_cuckoo)
 # ╔═╡ 6456936d-423e-4c56-931e-15e23fcbd82d
 md"""
 
-Different from the frequentist's method, the Bayesian method provides us with uncertain measurements of all parameters within the model. For the Poisson regression model, we are interested in the posterior predictive of the expected begging count: ``\lambda_\ast = e^{\beta_0+x_\ast^\top \beta_1}``. The expected value has its posterior distribution, which can be approximated by the Monte Carlo method:
+Different from the frequentist's method, the Bayesian method provides us with uncertainty measurements of all parameters within the model. For the Poisson regression model, we are interested in the posterior predictive of the expected begging count: ``\lambda_\ast = e^{\beta_0+x_\ast^\top \beta_1}``. The expected value has its posterior distribution, which can be approximated by the Monte Carlo method:
 
 ```math
 p(\lambda_\ast | \mathcal{D}) \approx \frac{1}{R} \sum_r e^{\beta_0^{(r)}+x_\ast^\top \beta_1^{(r)}},
@@ -414,7 +407,7 @@ We can use `Julia`'s `generated_quantities()` method to find the approximation.
 # ╔═╡ 7a7a5641-2462-46fb-8ab0-5a76788af289
 md"""
 
-The Bayesian posterior distributions of ``\lambda`` are shown below. Note that the Bayesion inference not only provides us with a point estimator (the posterior mean) but also uncertainty measurement associated with the estimate.
+The Bayesian posterior distributions of ``\lambda`` are shown below. Note that the Bayesian inference not only provides us with a point estimator (the posterior mean) but also uncertainty measurement associated with the estimate.
 """
 
 # ╔═╡ 79a32094-2dd4-484f-b91f-b5f9d99cc4bd
@@ -3382,7 +3375,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╔═╡ Cell order:
 # ╟─88154488-233d-11ed-1072-3dc0dd25d3fd
 # ╟─623efa9d-485d-4d9c-8e6d-aedb7dcbc00d
-# ╟─cc95fefe-9aee-4f16-97bd-9a0b8d09267e
 # ╟─0e52bc27-41e9-4361-a036-77eee3774e46
 # ╟─f113ba37-1eeb-4101-8162-5402af63677a
 # ╟─73c61d37-9c26-43b7-ae99-9a79c6fe9804

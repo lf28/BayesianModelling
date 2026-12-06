@@ -38,13 +38,6 @@ end
 # ╔═╡ fe7f2df3-8c27-4e80-a633-386e8643e6e1
 TableOfContents()
 
-# ╔═╡ 35d6a20a-6ab1-4d46-be79-c84d664a6119
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section1_introduction.html)
-"
-
 # ╔═╡ baf83ba6-2079-11ed-1505-cb44aea4377e
 md"""# A quick introduction to Julia $(Resource("https://julialang.org/assets/infra/logo.svg", :height=>40, :align=>:right))
 """
@@ -52,10 +45,10 @@ md"""# A quick introduction to Julia $(Resource("https://julialang.org/assets/in
 # ╔═╡ c85214aa-83b1-41f0-b856-f85435db6e1d
 md"""
 
-[Julia](https://docs.julialang.org/en/v1/) is a general-purpose, open-source, dynamic, and high-performance language. The language is easy to use like other script languages such as R and Python but works as fast as C/Fortran. The language also offers high-level, easy-to-use and expressive syntax that is particularly convenient for scientific or numerical computing. One often finds code written in Julia look like the maths equations they have derived and written on paper. 
+[Julia](https://docs.julialang.org/en/v1/) is a general-purpose, open-source, dynamic, and high-performance language. The language is easy to use like other script languages such as R and Python but works as fast as C/Fortran. The language also offers high-level, easy-to-use and expressive syntax that is particularly convenient for scientific or numerical computing. One often finds code written in Julia looks like the maths equations they have derived and written on paper. 
 
 
-In this course, we are going to use Julia. Although Bayesian modelling concepts transcends the underlying implementation language, the reader should gain better understanding of the subjects if she/he can understand the basic Julia syntax and do some basic programming. This note covers some basic features of Julia that are used later in the course. To fully understand the note, some prior programming experience is however assumed.
+In this course, we are going to use Julia. Although Bayesian modelling concepts transcend the underlying implementation language, the reader should gain a better understanding of the subjects if she/he can understand the basic Julia syntax and do some basic programming. This note covers some basic features of Julia that are used later in the course. To fully understand the note, some prior programming experience is however assumed.
 """
 
 # ╔═╡ e6c8aca8-1907-49b0-ba11-62fda98418fc
@@ -77,7 +70,7 @@ md"""## Interact with `Julia`
 """
 
 # ╔═╡ b145ea5b-9fc0-4a57-b41b-ad8c825eaccc
-md"""There are many different ways to interact with Julia. For example: the interactive command line interface REPL (read-eval-print loop) .
+md"""There are many different ways to interact with Julia. For example: the interactive command line interface REPL (read-eval-print loop).
 """
 
 # ╔═╡ de6fc3a6-78dc-489a-8ac3-3642e0760d6a
@@ -112,7 +105,7 @@ md"""
 md"""
 Other interaction options include 
 
-* Integrated development environments (IDE)s, which are particularly useful for large-scale developments. [VS Code](https://code.visualstudio.com/docs/languages/julia) is recommended.
+* Integrated development environments (IDEs), which are particularly useful for large-scale developments. [VS Code](https://code.visualstudio.com/docs/languages/julia) is recommended.
 * and [Jupyter-notebook](https://github.com/JuliaLang/IJulia.jl).
 
 """
@@ -184,7 +177,7 @@ julia> Pluto.run()
 * Step 3: To get started, you can either run this notebook (recommended) or start your own new notebook
 
 Some worth-noting features of Pluto are:
-* To use add-on packages, one only needs to add `using package_name` directly without installing them first with `pkg`. Pluto does all the package maintenance behind the scene.  For example, to use package `Distributions.jl` (no matter it has been installed or not), one simply add `using Distributions` in a cell:
+* To use add-on packages, one only needs to add `using package_name` directly without installing them first with `pkg`. Pluto does all the package maintenance behind the scenes.  For example, to use package `Distributions.jl` (no matter whether it has been installed or not), one simply adds `using Distributions` in a cell:
 """
 
 # ╔═╡ 6be2784a-cf0c-4d75-9858-b063880c4e98
@@ -234,7 +227,7 @@ All above values are equal if compared with `==`, which checks their values nume
 2 == 2//1 == 2.0 == 2 + 0im
 
 # ╔═╡ d51ba0c0-9ca1-47aa-8364-080abc8175c3
-md"""To check variable's physical internal representations in computer memory, one should use "`===`" instead. In other words, "`===`" checks whether two variables refer to the same object in the computer memory."""
+md"""To check a variable's physical internal representations in computer memory, one should use "`===`" instead. In other words, "`===`" checks whether two variables refer to the same object in the computer memory."""
 
 # ╔═╡ ae200380-7c83-4fa6-9661-9cf1999732e3
 2 === 2//1, 2 === 2.0, 2 === 2 + 0im, 2//1 === 2.0, 2//1=== 2+0im
@@ -242,7 +235,7 @@ md"""To check variable's physical internal representations in computer memory, o
 # ╔═╡ b3919bcb-c2e7-442b-a06c-93d172878f9c
 md"""
 
-Variables assignments are done with the"`=`" operator
+Variable assignments are done with the "`=`" operator
 * Variable names can be Unicode, 
 * Greek letters are widely used; for example, α: type `\alpha` + `tab`
 """
@@ -257,7 +250,7 @@ md"""
 
 ### Standard mathematical operations
 
-All standard mathematical operations are implemented, such as `+, -, *, /`. And Parentheses are used for grouping operations as usual.
+All standard mathematical operations are implemented, such as `+, -, *, /`. And parentheses are used for grouping operations as usual.
 
 Some other useful operations include
 
@@ -268,7 +261,7 @@ Some other useful operations include
 * `abs`: absolute value
 * `sign`: is ``|x|/x`` except at ``x=0``
 * `floor, ceil`: flooring or ceiling of a floating number
-* `max(a,b), min(a,b)`: returns the greater or smaller betwee `a` and `b`
+* `max(a,b), min(a,b)`: returns the greater or smaller between `a` and `b`
 * `maximum(xs), minimum(xs)`: the largest or smallest of the input array
 
 Check [the user manual](https://docs.julialang.org/en/v1/manual/mathematical-operations/) for a more detailed list of built-in operations.
@@ -277,7 +270,7 @@ Check [the user manual](https://docs.julialang.org/en/v1/manual/mathematical-ope
 # ╔═╡ a091f1d5-29c0-4a98-b1b8-4177cd6cd2f7
 md"""
 
-!!! information "Getting help within Pluto"
+!!! info "Getting help within Pluto"
 	If you want to know more about a specific function, simply type `? function_name` in a cell. 
 
 	Try typing `?sign` in a cell and see the live document section.
@@ -288,7 +281,7 @@ md"""
 
 ### Vectors
 
-A vector in `Julia` is defined as an indexed array of similarly typed values. A  vector (or array), can be created with square brackets:
+A vector in `Julia` is defined as an indexed array of similarly typed values. A  vector (or array) can be created with square brackets:
 """
 
 # ╔═╡ cbd40c3a-cf65-4d1c-833a-29a1e39dc893
@@ -343,7 +336,7 @@ Matrices are simply multi-dimensional arrays. It is recommended to import the ad
 """
 
 # ╔═╡ d78b7c17-1f6d-424c-aeed-e35a9d3db49e
-md"To create matrix
+md"To create the matrix
 
 ```math
 \begin{bmatrix} 1 & 2 \\ 3 & 4\end{bmatrix},
@@ -356,7 +349,7 @@ one has the following options:
 
 # ╔═╡ 6950f0da-d61a-465b-aaaf-8a802f50452a
 md"""
-Where `vcat` and `hcat` concatenate the inputs horizontally (or vertically), also note
+Where `hcat` and `vcat` concatenate the inputs horizontally (or vertically), also note
 * `[1,3]` is a column vector
 * while `[1 2]` is a row vector
 """
@@ -454,7 +447,7 @@ end
 # ╔═╡ c2ee8d41-eec8-43ad-b4c0-2f859ad03b93
 md"""
 Broadcasting also works for operators such as `*.`, `+.`, `.^`, `.==` etc. For example,
-`xs .^2` and `xs .* xs` both square array `xs` element-wisely. And `.==` applies element-wise comparisons.
+`xs .^2` and `xs .* xs` both square array `xs` element-wise. And `.==` applies element-wise comparisons.
 """
 
 # ╔═╡ c195aa69-89f6-4417-b602-67922a76b87a
@@ -633,11 +626,11 @@ md"""
 
 ### Plotting
  
-`Julia` provides very easy-to-use plotting methods to visualise functions. To plot a function, one should first import `Plots` package.
+`Julia` provides very easy-to-use plotting methods to visualise functions. To plot a function, one should first import the `Plots` package.
 """
 
 # ╔═╡ f38cf720-5346-4590-b466-c42c86fe1555
-md"For example, to visualise the `sin` function between -3π to 3π."
+md"For example, to visualise the `sin` function from -3π to 3π."
 
 # ╔═╡ b6637bc1-a63c-44cc-bf57-ae2c7252e176
 plot(sin, label="sin(x)", legend=:topright, linewidth=2)
@@ -762,7 +755,7 @@ To see how to use a distribution, simply type `?distribution_name` in a cell. Or
 
 # ╔═╡ a5212ff7-0416-440d-8ad6-9b6e0ac35a8d
 md"""
-`Julia` provides standard interfaces to view and manipulate a distribution. To random sample from a distribution, one can use `rand(dist, n)`, where `n` is the number of draws required.
+`Julia` provides standard interfaces to view and manipulate a distribution. To randomly sample from a distribution, one can use `rand(dist, n)`, where `n` is the number of draws required.
 
 """
 
@@ -785,21 +778,13 @@ md"""
 where `func` can be 
 * `pdf`: probability density function (default choice)
 * `logpdf`: log probability density function, 
-* `cdf`: cumulative density function
+* `cdf`: cumulative distribution function
 
 Check the code below for an example. Note you can replace `Gamma` with any distribution of your choice.
 """
 
 # ╔═╡ 65dbb2b9-961b-43e0-9ff9-62790d60aa8e
 md"---"
-
-# ╔═╡ 1f699130-fb0f-434b-b0c2-5229e4745e1c
-md"
-[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section1_introduction.html)
-"
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -2540,7 +2525,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╔═╡ Cell order:
 # ╟─f3770e42-edff-4c9f-9a13-47edaf8a8cae
 # ╟─fe7f2df3-8c27-4e80-a633-386e8643e6e1
-# ╟─35d6a20a-6ab1-4d46-be79-c84d664a6119
 # ╟─baf83ba6-2079-11ed-1505-cb44aea4377e
 # ╟─c85214aa-83b1-41f0-b856-f85435db6e1d
 # ╟─e6c8aca8-1907-49b0-ba11-62fda98418fc
@@ -2646,6 +2630,5 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─fcdfed67-380d-4b11-8881-2575df2008b0
 # ╠═0ee0e688-9bc7-489b-a4ae-a4f09477fd33
 # ╟─65dbb2b9-961b-43e0-9ff9-62790d60aa8e
-# ╟─1f699130-fb0f-434b-b0c2-5229e4745e1c
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

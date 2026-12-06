@@ -39,13 +39,6 @@ using StatsBase
 # ╔═╡ 0a8fff98-24fd-49d6-a6b2-061e6350350b
 TableOfContents()
 
-# ╔═╡ ccc43bd4-2149-4136-87f4-a4d251fc1f7a
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section7_glm.html)
-"
-
 # ╔═╡ 9810605e-586b-4f38-a43c-4240cb91e154
 md"""
 # Bayesian logistic regression 
@@ -99,7 +92,7 @@ md"""
 To put the above steps together, we have the frequentist's probabilistic model for logistic regression:
 
 
-!!! information "Logistic regression"
+!!! info "Logistic regression"
 	```math
 	p(y_n|\mathbf{x}_n, \boldsymbol{\beta}) = \texttt{Bernoulli}(y_n; \sigma(\mu_n)),
 	```
@@ -117,7 +110,7 @@ A logistic regression model can be fit again by maximising the likelihood functi
 \hat{\boldsymbol{\beta}} \leftarrow \arg\max  p(\mathbf{y}|\mathbf{X}, \boldsymbol{\beta}).
 ```
 
-Since the optimization problem has no closed-form analytical solution, an iterative gradient-based optimisation algorithm such as gradient descent is usually used to find the MLE estimator. In Julia, logistic regressions can be fit by using `GLM.jl`.
+Since the optimisation problem has no closed-form analytical solution, an iterative gradient-based optimisation algorithm such as gradient descent is usually used to find the MLE estimator. In Julia, logistic regressions can be fit by using `GLM.jl`.
 """
 
 # ╔═╡ ada4ad28-358e-4144-9d5c-f3b1d27deff1
@@ -157,7 +150,7 @@ end
 
 # ╔═╡ 60a5cad4-c676-4334-8cbe-47877a68943f
 md"""
-We have plotted the fit model below. It can be observed the fitted regression function, defined as 
+We have plotted the fit model below. It can be observed that the fitted regression function, defined as 
 
 ```math
 p(y_n=1|\mathbf{x}_n, \hat\beta_0, \hat{\boldsymbol{\beta}}_1) = \hat{\sigma}(\mu_n)= \frac{1}{1+\exp(- \hat\beta_0 - \mathbf{x}_n^\top\hat{\boldsymbol{\beta}}_1)}
@@ -182,9 +175,9 @@ md"""
 ## Bayesian logistic regression
 
 
-The Bayesian model reuses the likelihood function for ``\mathbf{y}``, but also imposes a prior on the regression parameter ``\beta_0, \boldsymbol{\beta}_1``. The final model is very similar to the linear regression equivalent, where we assume Gaussian priors for the regression parameter ``\beta_0, \boldsymbol{\beta}_1``.
+The Bayesian model reuses the likelihood function for ``\mathbf{y}``, but also imposes a prior on the regression parameters ``\beta_0, \boldsymbol{\beta}_1``. The final model is very similar to the linear regression equivalent, where we assume Gaussian priors for the regression parameters ``\beta_0, \boldsymbol{\beta}_1``.
 
-!!! infor "Bayesian logistic regression"
+!!! info "Bayesian logistic regression"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -351,7 +344,7 @@ end;
 describe(default_df)
 
 # ╔═╡ 8c73a18f-55a1-4740-8795-5bbb6ff425de
-md"The two numerical features `Balance` and `Income` are with very different mean and value ranges. It is in general a good idea to standardize them such that the transformed data are with zero mean and unit variance. By standardising the features, the prior's variances, *i.e. ``\mathbf{V}_0^{\boldsymbol{\beta}}``*, are also easier to be specified, since all the features are of the same scale.
+md"The two numerical features `Balance` and `Income` are with very different mean and value ranges. It is in general a good idea to standardise them such that the transformed data are with zero mean and unit variance. By standardising the features, the prior's variances, *i.e. ``\mathbf{V}_0^{\boldsymbol{\beta}}``*, are also easier to be specified, since all the features are of the same scale.
 "
 
 # ╔═╡ 0ca3c752-627f-40ce-ac6c-d10fc90d4663
@@ -397,7 +390,7 @@ Turing.summarystats(chain_default)
 md"It can be observed that the Bayesian inference's posterior means are similar to the frequentist's estimation, which implies our prior choice is reasonably weak."
 
 # ╔═╡ 0c34decf-ee35-4f9d-bf83-cfff75f8ff3b
-md"The Bayesian's credible interval also tells us the intercept, `Balance`, and `Student` are significant predictors (their 95% credible intervals are either strictly positive or negative). But `Income` factor's impact on predicting the log-ratio of `Default` is not statistically significant, which is in agreement with the Frequentist's analysis. The same result can also be observed from the density plots."
+md"The Bayesian's credible interval also tells us the intercept, `Balance`, and `Student` are significant predictors (their 95% credible intervals are either strictly positive or negative). But the `Income` factor's impact on predicting the log-ratio of `Default` is not statistically significant, which is in agreement with the Frequentist's analysis. The same result can also be observed from the density plots."
 
 # ╔═╡ f092a42e-16e9-45ac-88cd-133a92402ff6
 plot(chain_default)
@@ -454,7 +447,7 @@ end;
 # ╔═╡ f42b1665-df4b-4181-be03-71ccc3dbfae2
 md"""
 
-In a supervised learning setting, we are predicting the target ``y_n`` based on ``n``-the sample's features ``\mathbf{x}_n``.  
+In a supervised learning setting, we are predicting the target ``y_n`` based on ``n``-th sample's features ``\mathbf{x}_n``.  
 For example, in regression analysis, the target or labels ``y_n`` are assumed to be real-valued, i.e. ``y_n\in \mathbb{R}``. For example, in the ```Advertising``` example, the target ```sales``` of a particular problem is real-valued. 
 
 
@@ -465,7 +458,7 @@ p1
 end)
 
 
-A popular statistical model for binary classification is *logistic regression*, in which we aim at drawing a linear decision boundary to classify the input (as shown in the figure above). In this chapter, we are going to investigate how to do Bayesian logistic regression. We will first review the frequentist's logistic model and then extends it to a Bayesian approach. The two approaches will be compared and the benefit of the Bayesian approach should become evident when we compare their prediction on unseen input data.
+A popular statistical model for binary classification is *logistic regression*, in which we aim at drawing a linear decision boundary to classify the input (as shown in the figure above). In this chapter, we are going to investigate how to do Bayesian logistic regression. We will first review the frequentist's logistic model and then extend it to a Bayesian approach. The two approaches will be compared and the benefit of the Bayesian approach should become evident when we compare their prediction on unseen input data.
 """
 
 # ╔═╡ 82fc962c-a172-47ef-a86c-fa49bace3567
@@ -514,7 +507,7 @@ end;
 # ╔═╡ 44ccb675-a657-4fe8-934f-ddf29cb78f74
 md"""
 
-We have discussed the undesired properties of the Frequentist's method. The prediction lack nuance to account for the differences between the prediction locations. The prediction is very black and white: all data points are either predicted with 100% or 0% being positive. 
+We have discussed the undesired properties of the Frequentist's method. The prediction lacks nuance to account for the differences between the prediction locations. The prediction is very black and white: all data points are either predicted with 100% or 0% being positive. 
 
 
 Now we move on to check what the Bayesian prediction surface looks like. Recall that Bayesian inference always aims at computing the posterior of the quantity of interest. In this case, what we are interested in is the predictive distribution on a new input location ``\mathbf{x}_\ast``:
@@ -3537,7 +3530,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─661b028c-260c-41f8-9d8a-13cfea4c7e22
 # ╟─bce03358-19c9-11ed-31d9-5b0929af50b6
 # ╟─0a8fff98-24fd-49d6-a6b2-061e6350350b
-# ╟─ccc43bd4-2149-4136-87f4-a4d251fc1f7a
 # ╟─9810605e-586b-4f38-a43c-4240cb91e154
 # ╟─f42b1665-df4b-4181-be03-71ccc3dbfae2
 # ╟─e752d05f-bc3c-42a4-ac5a-0517637c59b9

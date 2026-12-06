@@ -23,12 +23,6 @@ end;
 # ╔═╡ b2ad130c-5d40-4a4b-adbe-5880984a9460
 TableOfContents()
 
-# ╔═╡ 1e40f26a-6381-4bb7-a70f-b35a51f33dfd
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section2_modelling.html)"
-
 # ╔═╡ 3388e67f-a5bb-409a-843d-0958243c3b8f
 md"
 
@@ -59,7 +53,7 @@ $$d_i \sim \text{Bernoulli}(\theta).$$
 Then a typical inference query is: 
 
 
-> Based on the observed data ``\mathcal D=\{d_1, d_2, \ldots, d_N\},`` what the population distribution's bias ``\theta`` is?
+> Based on the observed data ``\mathcal D=\{d_1, d_2, \ldots, d_N\},`` what is the population distribution's bias ``\theta``?
 
 There are two camps of statistical inferences: the **frequentist** and the **Bayesian approach**. Historically, the frequentist's approach has been more widely taught and used. However, the Bayesian approach has gained more momentum in the 21st century, after being successfully applied in a wide range of applications.
 
@@ -67,10 +61,10 @@ Compared with the frequentist approach, Bayesian inference is procedurally stand
 
 However, the same thing cannot be said for the Frequentist's method. Speaking for myself, I cannot recall the ANOVA's (or just choose any from the following: MANOVA, ``\chi^2``,  Paired/Independent T-test) test procedure. And I certainly have forgotten the derivation details behind the steps of those tests. 
 
-Apart from flexibility, if properly specified, Bayesian inference offers more benefits: such as numerical stability, better-generalised performance, and natural interpretation. However, the benefits come with a price: Bayesian methods cannot be used like a black box (that said, neither should Frequentist methods or any scientific method). You do need to understand your data well to be able to come up with a good story (or a proper Bayesian model) first. And after the modelling, one also should be able to diagnose whether the inference algorithms are behaving well. However, modern computational tools, such as probabilistic programming language, make the hurdle easier to overcome.
+Apart from flexibility, if properly specified, Bayesian inference offers more benefits: such as numerical stability, better-generalised performance, and natural interpretation. However, the benefits come with a price: Bayesian methods cannot be used like a black box (that said, neither should Frequentist methods or any scientific method). You do need to understand your data well to be able to come up with a good story (or a proper Bayesian model) first. And after the modelling, one also should be able to diagnose whether the inference algorithms are behaving well. However, modern computational tools, such as probabilistic programming languages, make the hurdle easier to overcome.
 
 
-In this first section, are going to have an overview of Bayesian inference. Firstly, we are going to review Bayes' theorem, which is the cornerstone of Bayesian inference. Next, the coin-tossing problem is used as an example to demonstrate how Bayesian inference is used in practice. To better understand the differences between the two inference camps, a frequentist's take is also shown. 
+In this first section, we are going to have an overview of Bayesian inference. Firstly, we are going to review Bayes' theorem, which is the cornerstone of Bayesian inference. Next, the coin-tossing problem is used as an example to demonstrate how Bayesian inference is used in practice. To better understand the differences between the two inference camps, a frequentist's take is also shown. 
 """
 
 # ╔═╡ 300929c0-3279-47ef-b165-0e936b757679
@@ -81,7 +75,7 @@ md"""
 We first review Bayes' theorem, which forms the core idea of Bayesian inference.
 
 
-!!! infor "Bayes' theorem"
+!!! info "Bayes' theorem"
 	Bayes' rule provides us with a mechanism to infer an unknown quantity $\theta$ based on observed data $\mathcal D$:
 	
 	$$\text{posterior}=\frac{\text{prior} \times \text{likelihood}}{\text{evidence}}\;\;\text{or}\;\;p(\theta|\mathcal D) =\frac{\overbrace{p(\theta)}^{\text{prior}} \overbrace{p(\mathcal D|\theta)}^{\text{likelihood}}}{\underbrace{p(\mathcal D)}_{\text{evidence}}},$$
@@ -92,15 +86,15 @@ We first review Bayes' theorem, which forms the core idea of Bayesian inference.
 	
 	("``\propto``" denotes "proportional to") as the evidence term 
 
-	$$p(\mathcal D) = \int p(\theta) (\mathcal D|\theta)\mathrm{d}\theta$$ is constant respect to ``\theta``.
+	$$p(\mathcal D) = \int p(\theta) (\mathcal D|\theta)\mathrm{d}\theta$$ is constant with respect to ``\theta``.
 	* ``p(\theta)`` **prior** distribution: prior belief of ``\theta`` before we observe the data 
 	* ``p(\mathcal D|\theta)`` **likelihood**: conditional probability of observing the data given a particular $\theta$
-	* ``p(\mathcal D)`` **evidence** (also known as *marginal likelihood*). It scales the product of prior and likelihood, ``p(\theta) \times p(\mathcal D|\theta)``, such that the posterior ``p(\theta|\mathcal D)`` is a valid probability distribution. That is the total probability mass sum to one.
+	* ``p(\mathcal D)`` **evidence** (also known as *marginal likelihood*). It scales the product of prior and likelihood, ``p(\theta) \times p(\mathcal D|\theta)``, such that the posterior ``p(\theta|\mathcal D)`` is a valid probability distribution. That is the total probability mass sums to one.
 """
 
 # ╔═╡ 41e15a4f-8ddc-47f9-8286-bf583b7d748a
 md"""
-### Why Bayes' theorem is useful?
+### Why is Bayes' theorem useful?
 
 Human brains are not very good at doing reverse logic reasoning directly. We are however good at thinking in the forward direction. Bayes' rule provides us with a tool to do the reverse reasoning routinely based on the forward logic.
 
@@ -133,7 +127,7 @@ The following example demonstrates how Bayes' rule is used to answer a non-trivi
 # ╔═╡ c91937d3-1a46-4dc2-9d0d-f6fda482ea36
 md"""
 
-**Example (Switch point detection)** Your friend has two coins: one fair (*i.e.* with the probability of a head turning up $p=0.5$) and one bent (with a probability of head turning up $p= 0.2$). He always uses the fair coin at the beginning and then switches to the bent coin at some unknown time.
+**Example (Switch point detection)** Your friend has two coins: one fair (*i.e.* with the probability of a head turning up $p=0.5$) and one bent (with a probability of a head turning up $p= 0.2$). He always uses the fair coin at the beginning and then switches to the bent coin at some unknown time.
 You have observed the following tossing results: ``\mathcal{D}= [0,1, 0,0,0,0]``. We use 1 to represent the head and 0 for the tail. When did he switch the coin? 
 """
 
@@ -154,7 +148,7 @@ md"""
 **Solution** 
 
 We identify the unknown $\theta \triangleq S$: *i.e.* the unknown switching point ``S``:
-* ``S\in \{1,2,3,\ldots, 5\}``: after $S$-th toss, he switches the coin; 
+* ``S\in \{1,2,3,\ldots, 5\}``: after the $S$-th toss, he switches the coin; 
 
 
 First, we determine the **likelihood**, or **forward probability**: the conditional probability of observing the data ``\mathcal D`` assuming (*i.e.* conditioning on) we know the switching point S. It is worth noting that this forward probability is straightforward to specify. Knowing the switching point, the whole data becomes two segments of independent coin tosses:
@@ -268,7 +262,7 @@ The frequentist approach believes ``\theta`` is not a random variable but some f
 
 $$\hat\theta = \frac{1}{N}\sum_{n=1}^N d_n = \frac{N_h}{N} =0.7,$$
 
-where ``N_h=\sum_n d_n`` denotes the total count of heads, and ``N`` is the number of tosses. However, the true bias of the coin will not exactly be ``\hat\theta=0.7``. If we toss the coin another 10 times, the observed frequency will likely be different from ``0.7``. So how serious shall we treat this ``0.7``? The frequentist wants to know the long-term frequency pattern of the estimator ``\hat\theta`` (but **not** ``\theta``).
+where ``N_h=\sum_n d_n`` denotes the total count of heads, and ``N`` is the number of tosses. However, the true bias of the coin will not exactly be ``\hat\theta=0.7``. If we toss the coin another 10 times, the observed frequency will likely be different from ``0.7``. So how seriously shall we treat this ``0.7``? The frequentist wants to know the long-term frequency pattern of the estimator ``\hat\theta`` (but **not** ``\theta``).
 
 One of the frequentist's methods to achieve this is to form a **confidence interval**: an interval ``\theta \in (l, u)`` that traps the true unknown parameter with some good confidence or high probability.
 
@@ -291,13 +285,13 @@ $$\hat{\texttt{se}}= \sqrt{\frac{\hat{\theta}(1-\hat{\theta})}{N}}.$$
 
 # ╔═╡ ccd3bb12-02a9-4593-b53c-d7081c4e743f
 Foldable("Details about the Gaussian based confidence interval.", md"
-Based on central limit theory, we know all sample average, regardless of their population distribution, asymptotically converges to a Gaussian: i.e.
+Based on the central limit theorem, we know all sample averages, regardless of their population distribution, asymptotically converge to a Gaussian: i.e.
 
 $$\hat\theta \sim \mathcal N\left (\theta, \frac{\theta(1-\theta)}{N}\right ).$$
 
 *Note that ``\hat\theta`` (the estimator rather than the parameter) is assumed a random variable here as it is a function of the data ``d_i``, which are assumed to be drawn from a Bernoulli distribution. Therefore, we can find ``\hat\theta``'s mean and variance.* 
 
-And we apply the so called *plug-in principle*: replace all ``\theta`` in the sampling distribution with its estimator ``\hat\theta``.
+And we apply the so-called *plug-in principle*: replace all ``\theta`` in the sampling distribution with its estimator ``\hat\theta``.
 
 Note that better methods exist for the model. Ideally, the Gaussian-based confidence interval should only be used when ``N`` is large. We are only illustrating the idea of the frequentist's confidence interval here. 
 ")
@@ -340,7 +334,7 @@ The final plot of the 100 confidence intervals is also listed below for your ref
 
 # ╔═╡ 65b17042-1e16-4097-86c9-83c516de803d
 md"""
-In practice, we make an inference decision based on one of the realised CI (0.46, 0.94), *i.e.* one experiment: it either traps or misses the true value. Nevertheless, it is likely (90% of chance) that the CI at hand is one of the good CIs. And based on this fact, we reach a conclusion. However, there is a small chance that the CI is wrong, *i.e.* it misses the true value. And the error is known as the **Type 1** error. 
+In practice, we make an inference decision based on one of the realised CIs (0.46, 0.94), *i.e.* one experiment: it either traps or misses the true value. Nevertheless, it is likely (90% of chance) that the CI at hand is one of the good CIs. And based on this fact, we reach a conclusion. However, there is a small chance that the CI is wrong, *i.e.* it misses the true value. And the error is known as the **Type 1** error. 
 """
 
 # ╔═╡ b42dc5e4-143e-4469-be7f-7b1f73ca9064
@@ -349,7 +343,7 @@ md"""
 If you think the Frequentist's confidence interval is confusing, I agree with you. The thought experiment of repeated experiments does not even make sense in cases like time series analysis: how can one travel back in time to collect another sample? 
 
 If you want a more direct answer to the inference question, we need to resort to Bayesian inference. It provides us with a probability statement about the unknown quantity directly: 
-> "*In light of the observed data, what ``\theta`` is more credible, i.e. what is ``p(\theta|\mathcal D)``?*''
+> "*In light of the observed data, what ``\theta`` is more credible, i.e. what is ``p(\theta|\mathcal D)``?*"
 
 """
 
@@ -407,7 +401,7 @@ $$p(\mathcal D) = \sum_{\theta\in \{0.0, 0.1, \ldots, 1.0\}} p(\theta)\cdot p(\m
 """
 
 # ╔═╡ db7f7652-c37d-4f3c-a7c6-0fc57112c3ba
-Foldable("Why it is called normalising constant?*", md"It *normalises* the unnormalised posterior (the product of prior and likelihood) such that the posterior probability mass add to one:
+Foldable("Why is it called a normalising constant?*", md"It *normalises* the unnormalised posterior (the product of prior and likelihood) such that the posterior probability mass adds to one:
 
 $$\sum_\theta p(\theta|\mathcal D) =  \sum_\theta \frac{p(\theta) \cdot p(\mathcal D|\theta)}{p(\mathcal D)} = \sum_\theta \frac{p(\theta) \cdot p(\mathcal D|\theta)}{\sum_\theta p(\theta)\cdot p(\mathcal D|\theta)} = 1.$$")
 
@@ -441,7 +435,7 @@ md"""
 
 The fair coin hypothesis, *i.e.* $\theta=0.5$ is within the 90% HPDI. Therefore, we should *not* reject the hypothesis that the coin is fair, which agrees with the frequentist's judgement.
 
-However, compared with Frequentist's confidence interval, **the credible interval is a probability statement about the unknown bias**: the coin's unknown bias is likely to lie within the range 0.5 to 0.9 with a probability of 0.9. 
+However, compared with the Frequentist's confidence interval, **the credible interval is a probability statement about the unknown bias**: the coin's unknown bias is likely to lie within the range 0.5 to 0.9 with a probability of 0.9. 
 """
 
 # ╔═╡ cf054a9c-8617-4d22-a398-f73b2d57139f
@@ -465,13 +459,13 @@ Suppose now we have two coins ``A`` and ``B`` with unknown biases: ``0\leq \thet
 """
 
 # ╔═╡ 657a73e1-88c7-4c4d-be22-410aeeb6ef40
-Foldable("More application of the two coin problem.", md"The above problem might look bizarre. But it offers a solution to a wide range of practical problems. One variant is an Amazon sellers' review problem. 
+Foldable("More applications of the two coin problem.", md"The above problem might look bizarre. But it offers a solution to a wide range of practical problems. One variant is an Amazon sellers' review problem. 
 
 
 !!! note \"Amazon review problem\"
 	There are two second-hand booksellers on Amazon. Seller A has sold 10 books in total and 7 out of the 10 are left with positive ratings; whereas seller B has 69 out of 100 positive reviews. Which seller is likely to be better? 
 
-It is not hard to see the connection between the two problems. Both problems can be modelled with the same stochastic model. And a Bayesian model can be specified as the followings.")
+It is not hard to see the connection between the two problems. Both problems can be modelled with the same stochastic model. And a Bayesian model can be specified as follows.")
 
 # ╔═╡ 397e354d-dd17-4f66-a578-1b6374392953
 md"""
@@ -501,7 +495,7 @@ md"For our problem, the posterior probability is: "
 # ╔═╡ c98177ca-e773-4f00-b27f-79ccb143a5c3
 md"""
 
-Figuratively, we are summing up the probability below the line ``\theta_A=\theta_B``, which corresponds to our query's condition. If one happens to want to know the chance that coin ``A``'s bias is twice (or ``k`` times) coin ``B``'s (imagine we are comparing two vaccine's effectiveness rather than two coins), the Bayesian approach can answer that immediately, while the frequentist would need to restart the inference all over again!
+Figuratively, we are summing up the probability below the line ``\theta_A=\theta_B``, which corresponds to our query's condition. If one happens to want to know the chance that coin ``A``'s bias is twice (or ``k`` times) coin ``B``'s (imagine we are comparing two vaccines' effectiveness rather than two coins), the Bayesian approach can answer that immediately, while the frequentist would need to restart the inference all over again!
 
 ```math
 p(\theta_A > 2\cdot \theta_B|\mathcal{D}) = \sum_{\theta_A > 2\cdot\theta_B} p(\theta_A, \theta_B|\mathcal{D})
@@ -529,11 +523,11 @@ In chapter 3, we will introduce Markov Chain Monte Carlo (MCMC), a core algorith
 
 **Probabilistic programming `Turing.jl`**
 
-Implementing each Bayesian model and its inference algorithm from scratch is not practical for applied users. Instead, we can specify a Bayesian model effortless with the help of probabilistic programming languages, such as `Turing.jl`[^1] and `Stan`[^2]. The downstream Bayesian computation tasks can also be done automatically by the packages. We will see how to use `Turing.jl` to do applied Bayesian inference in chapter 4.
+Implementing each Bayesian model and its inference algorithm from scratch is not practical for applied users. Instead, we can specify a Bayesian model effortlessly with the help of probabilistic programming languages, such as `Turing.jl`[^1] and `Stan`[^2]. The downstream Bayesian computation tasks can also be done automatically by the packages. We will see how to use `Turing.jl` to do applied Bayesian inference in chapter 4.
 
 **Bayesian models**
 
-After the general concepts being introduced in the first four chapters, the second half of the course will cover a range of commonly used Bayesian models.
+After the general concepts are introduced in the first four chapters, the second half of the course will cover a range of commonly used Bayesian models.
 
 * parametric density estimation
 * linear regression
@@ -552,13 +546,6 @@ md"""
 [^2]: [Stan Development Team. 2022. Stan Modeling Language Users Guide and Reference Manual](https://mc-stan.org/users/documentation/)
 
 """
-
-# ╔═╡ f0a54db9-2cb1-48ad-953f-35d4e0be7b7c
-md"
-[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section2_modelling.html)"
 
 # ╔═╡ 6a49bd7b-1211-4480-83a3-ca87e26f9b97
 md"""
@@ -746,7 +733,7 @@ According to the problem statement, we now have a two-parameter model. The two u
 
 **Step 1. Prior for the unknown ``p(\theta_A, \theta_B)``.**
 
-Similar to the single coin model, we discrete the two parameters. Now the two-parameter can take any value in a grid of values: ``(\theta_A, \theta_B) \in \{0, 0.01, 0.02, \ldots, 1\}\times \{0, 0.01, 0.02, \ldots, 1\}.`` That means the tuple can take any ``101^2`` possible combinations of the discretised value pairs, such as ``(0.0, 0.0), (0.0, 0.01), (0.0, 0.02)`` and so on.
+Similar to the single coin model, we discretise the two parameters. Now the two parameters can take any value in a grid of values: ``(\theta_A, \theta_B) \in \{0, 0.01, 0.02, \ldots, 1\}\times \{0, 0.01, 0.02, \ldots, 1\}.`` That means the tuple can take any ``101^2`` possible combinations of the discretised value pairs, such as ``(0.0, 0.0), (0.0, 0.01), (0.0, 0.02)`` and so on.
 
 To show our ignorance, we can further assume a uniform prior over the ``101^2`` choices, *i.e.*
 
@@ -761,7 +748,7 @@ end)
 
 **Step 2. Determine the likelihood for ``p(\mathcal{D}|\theta_A, \theta_B)``**
 
-According to the problem statement, the two coins' tosses are all independent. The joint likelihood there is simply a product of two individual single coin's likelihoods.
+According to the problem statement, the two coins' tosses are all independent. The joint likelihood therefore is simply a product of two individual single coin's likelihoods.
 
 ```math
 \begin{align}
@@ -2565,7 +2552,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╔═╡ Cell order:
 # ╟─078e8979-6753-411f-9c34-ba0164ea9cb2
 # ╟─b2ad130c-5d40-4a4b-adbe-5880984a9460
-# ╟─1e40f26a-6381-4bb7-a70f-b35a51f33dfd
 # ╟─3388e67f-a5bb-409a-843d-0958243c3b8f
 # ╟─97d325ca-2c41-42b4-82b8-f74659e61dc3
 # ╟─300929c0-3279-47ef-b165-0e936b757679
@@ -2612,7 +2598,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─86b7124e-5042-4f9f-91d7-31b8daad4f98
 # ╟─bc4d9710-7e6c-4bc9-905b-7b3c0c8e9abe
 # ╟─66159a91-6a82-4a52-b3fb-9749bb66d4e2
-# ╟─f0a54db9-2cb1-48ad-953f-35d4e0be7b7c
 # ╟─6a49bd7b-1211-4480-83a3-ca87e26f9b97
 # ╟─14710249-9dc1-4a75-b0b3-25ac565452a5
 # ╟─bd85c6ef-8623-4e06-8f7e-1e30927b25b7

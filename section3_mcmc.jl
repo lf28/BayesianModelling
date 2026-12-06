@@ -29,15 +29,6 @@ end;
 # ╔═╡ 8daf0123-b22e-4cda-8eec-7cad3484c8e0
 TableOfContents()
 
-# ╔═╡ bcc4c430-92ee-4a4a-8744-0b0e2508211a
-md"
-
-[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section4_turing.html)
-"
-
 # ╔═╡ 70f5222b-aadf-4dc0-bc03-b1d10e7db8b6
 md"""
 # Bayesian inference with MCMC
@@ -57,7 +48,7 @@ md"""
 
 ## Bayesian computation is hard
 
-At a first glance, it might be hard to see why Bayesian computation can be difficult. After all, **Bayes' theorem** has provided us with a very straightforward mechanism to compute the posterior:
+At first glance, it might be hard to see why Bayesian computation can be difficult. After all, **Bayes' theorem** has provided us with a very straightforward mechanism to compute the posterior:
 
 $$\text{posterior}=\frac{\text{prior} \times \text{likelihood}}{\text{evidence}}\;\;\text{or}\;\;p(\theta|\mathcal D) =\frac{p(\theta) p(\mathcal D|\theta)}{p(\mathcal D)},$$
 where 
@@ -78,13 +69,13 @@ We sidestepped the integration problem last time by discretising the parameter s
 
 $$\mathbb{P}(0.45 \leq \theta \leq 0.55|\mathcal D) = \frac{\int_{.45}^.55 p(\theta)p(\theta |\mathcal D) \mathrm{d}\theta}{p(\mathcal D)}\approx \frac{\sum_{\theta_0'\in \{.5\}} p(\theta=\theta_0')p(\mathcal D|\theta=\theta_0')}{\sum_{\theta_0\in \{0, 0.1, \ldots, 1.0\}} p(\theta=\theta_0)p(\mathcal D|\theta=\theta_0)}.$$
 
-Unfortunately, this brute force discretisation-based method is not scalable. When the parameter space's dimension gets larger, the algorithm becomes too slow to use. To see it, consider discretising a ``D`` dimensional parameter space, ``\Theta \in \mathbb{R}^D``, if each parameter is discretised with 2 choices (which is a very crude discretisation), the total discretized space is of order ``2^D``, which grows exponentially. Such an exponentially growing size soon becomes problematic for all modern computers to handle. 
+Unfortunately, this brute force discretisation-based method is not scalable. When the parameter space's dimension gets larger, the algorithm becomes too slow to use. To see it, consider discretising a ``D`` dimensional parameter space, ``\Theta \in \mathbb{R}^D``, if each parameter is discretised with 2 choices (which is a very crude discretisation), the total discretised space is of order ``2^D``, which grows exponentially. Such an exponentially growing size soon becomes problematic for all modern computers to handle. 
 
 
-What's worse, the difficulty does not end here. Assuming we knew the normalising constant, *i.e.* ``p(\mathcal D)`` were known and the posterior can be evaluated exactly, we still need to evaluate numerator's integration: ``\int_{\theta \in A} p(\theta)p(\mathcal D|\theta) \mathrm{d}\theta``, which is again generally intractable.
+What's worse, the difficulty does not end here. Assuming we knew the normalising constant, *i.e.* ``p(\mathcal D)`` were known and the posterior can be evaluated exactly, we still need to evaluate the numerator's integration: ``\int_{\theta \in A} p(\theta)p(\mathcal D|\theta) \mathrm{d}\theta``, which is again generally intractable.
 
 
-To summarise, the difficulty of Bayesian computation are two-folds
+To summarise, the difficulty of Bayesian computation is two-fold
 1. the posterior distribution is only evaluable up to some unknown normalising constant;
 2. posterior summary involves integrations, which are intractable.
 
@@ -133,7 +124,7 @@ $$\theta^{(1)}, \theta^{(2)}, \ldots, \theta^{(R)} \sim p(\theta|\mathcal D),$$
 
 if the sample size, ``R``, is large enough, due to the law of large numbers, we can approximate integration by frequency counting:
 
-$${\mathbb{P}}(\theta \in A|\mathcal D) \approx \frac{\#\{\theta^{(r)} \in A\}}{R},$$ where ``\#\{\cdot\}`` counts how many samples falls in set ``A``.
+$${\mathbb{P}}(\theta \in A|\mathcal D) \approx \frac{\#\{\theta^{(r)} \in A\}}{R},$$ where ``\#\{\cdot\}`` counts how many samples fall in set ``A``.
 
 And general expectations of the form
 
@@ -210,7 +201,7 @@ md"""
 Similarly, calculating probability, such as ``\mathbb P(0\leq \theta \leq 15)``, reduces to frequency counting: 
 
 $$
-\hat{\mathbb{P}}(0\leq \theta \leq \theta) = \frac{\#\{0\leq \theta^{(r)}\leq 15\}}{2000} =0.905,$$  counting the proportion of samples that falls in the area of interest. The idea is illustrated in the following diagram.
+\hat{\mathbb{P}}(0\leq \theta \leq \theta) = \frac{\#\{0\leq \theta^{(r)}\leq 15\}}{2000} =0.905,$$  counting the proportion of samples that fall in the area of interest. The idea is illustrated in the following diagram.
 """
 
 # ╔═╡ 62743b4f-acc5-4370-8586-627e45a5c9ed
@@ -271,7 +262,7 @@ If we assume samples are independent draws from the distribution, the variance i
 
 $$\mathbb V[\hat t] =\mathbb V\left [\frac{1}{R}\sum_r t(\theta^{(r)})\right ]= \frac{1}{R^2} \sum_r \mathbb{V}[t(\theta^{(r)})]=\frac{R\cdot \mathbb{V}[t(\theta^{(r)})]}{R^2}=\frac{\sigma^2}{R},$$ where
 
-$$\sigma^2 = \mathbb V[t] = \int p(\theta|\mathcal D) (t(\theta)-\mathbb E[t])^2\mathrm{d}\theta$$ is some positive constant that only depends on the function ``t``. Therefore, as the number of samples ``R`` increases, the variance of ``\hat t``  will decrease linearly (the standard deviation, ``\sqrt{\mathbb V[\hat t]}``,  unfortunately, shrinks at a rate of ``\sqrt{R}``). Note the accuracy (variance) only depends on ``\sigma^2``, the variance of the particular statistic ``t`` rather than ``D``, the dimensionality.")
+$$\sigma^2 = \mathbb V[t] = \int p(\theta|\mathcal D) (t(\theta)-\mathbb E[t])^2\mathrm{d}\theta$$ is some positive constant that only depends on the function ``t``. Therefore, as the number of samples ``R`` increases, the variance of ``\hat t``  will decrease linearly (the standard deviation, ``\sqrt{\mathbb V[\hat t]}``,  unfortunately, shrinks at a rate of ``1/\sqrt{R}``). Note the accuracy (variance) only depends on ``\sigma^2``, the variance of the particular statistic ``t`` rather than ``D``, the dimensionality.")
 
 # ╔═╡ 8892b42f-20c8-4dd3-be84-635d7b5f07fe
 md"""
@@ -294,7 +285,7 @@ where the scalar ``1/p(\mathcal D)`` involves a nasty integration which we do no
 
 The question we face now is a sample generation problem:
 
-> **Problem 2**: how to generate samples ``\{\theta^{(r)}\}_{r=1}^R`` from a un-normalised distribution:
+> **Problem 2**: how to generate samples ``\{\theta^{(r)}\}_{r=1}^R`` from an un-normalised distribution:
 > $$p(\theta|\mathcal D) \propto p(\theta)p(\mathcal D|\theta)?$$
 
 """
@@ -341,7 +332,7 @@ md"""
   * intuitively, if the proposal state is good, or the ratio is well above 1, we move to ``\theta_{\text{proposed}}``, otherwise stay put 
   * ``\ast`` *note the acceptance probability ratio also involves another ratio of the proposal distributions (check the algorithm below for details)*
 
-A key observation to note here is MH's operations do no involve the normalising constant:
+A key observation to note here is MH's operations do not involve the normalising constant:
 
 $$\frac{p(\theta_{\text{proposed}}|\mathcal D)}{p(\theta_{\text{current}}|\mathcal D)} = \frac{\frac{p(\theta_{\text{proposed}})p(\mathcal D|\theta_{\text{proposed}})}{\cancel{p(\mathcal D)}}}{\frac{p(\theta_{\text{current}})p(\mathcal D|\theta_{\text{current}})}{\cancel{p(\mathcal D)}}} = \frac{p(\theta_{\text{proposed}})p(\mathcal D|\theta_{\text{proposed}})}{p(\theta_{\text{current}})p(\mathcal D|\theta_{\text{current}})} \triangleq \frac{p^\ast(\theta_{\text{proposed}})}{p^\ast(\theta_{\text{current}})}.$$
 
@@ -355,8 +346,8 @@ The algorithm details are summarised below.
 # ╔═╡ 8ddc5751-be76-40dd-a029-cf5f87cdb09d
 md"""
 
-!!! infor "Metropolis-Hastings algorithm"
-	0. Initialise ``\theta^{(0)}`` arbitrary
+!!! info "Metropolis-Hastings algorithm"
+	0. Initialise ``\theta^{(0)}`` arbitrarily
 	1. For ``r = 1,2,\ldots``:
 	   * sample a candidate value from ``q``: 
 	   $$\theta' \sim q(\theta|\theta^{(r)})$$
@@ -369,16 +360,16 @@ md"""
 # ╔═╡ 918f4482-716d-42ff-a8d1-46168e9b920a
 md"""*Remark*: *when the proposal distribution is symmetric, i.e.*
 
-$$q(\theta^{(t)}|\theta')= q(\theta'|\theta^{(t)}),$$ *the acceptance probablity reduces to*
+$$q(\theta^{(t)}|\theta')= q(\theta'|\theta^{(t)}),$$ *the acceptance probability reduces to*
 
-$$a = \text{min}\left \{\frac{p^\ast(\theta')}{p^\ast(\theta^{(t)}) }, 1\right \}$$ *and the algorithm is called **Metropolis** algorthm.* *A common symmetric proposal distribution is random-walk Gaussian, i.e.* ``q(\theta^{(t)}|\theta')= \mathcal N(\theta', \Sigma),`` *where ``\Sigma`` is some fixed variance matrix.*
+$$a = \text{min}\left \{\frac{p^\ast(\theta')}{p^\ast(\theta^{(t)}) }, 1\right \}$$ *and the algorithm is called **Metropolis** algorithm.* *A common symmetric proposal distribution is random-walk Gaussian, i.e.* ``q(\theta^{(t)}|\theta')= \mathcal N(\theta', \Sigma),`` *where ``\Sigma`` is some fixed variance matrix.*
 
 """
 
 # ╔═╡ 00081011-582b-4cbe-aba8-c94c47d96c87
 md"""
 
-!!! danger "Question: sample a biased 🎲 by Metropolis Hasting"
+!!! danger "Question: sample a biased 🎲 by Metropolis-Hastings"
 	We want to obtain samples from a completely *biased* die that lands with threes (⚂) all the time. If one uses the Metropolis-Hastings algorithm [^1] to generate samples from the biased die and a fair die is used as the proposal of the MH algorithm. 
 	* Is the proposal symmetric?
 	* What would the MCMC chains look like? 
@@ -401,7 +392,7 @@ md"""
 
 	Regardless of the starting state, the chain will eventually converge and produce the correct samples, i.e. ``3,3,3,3,\ldots``. For chains starting with a state other than 3, the initial chunk (all ones in the previous case) should be discarded as **burn-in**: the chain has not yet converged. 
 
-	Luckily, the discard initial chunk will be short. On average, we should expect the burn-in lasts for 6 iterations only, as the length is a geometric random variable with ``p=1/6``.
+	Luckily, the discarded initial chunk will be short. On average, we should expect the burn-in lasts for 6 iterations only, as the length is a geometric random variable with ``p=1/6``.
 """
 
 # ╔═╡ 716920e3-2c02-4da9-aa6b-8a51ba638dfa
@@ -486,7 +477,7 @@ end
 
 ```
 
-To use the algorithm draw samples from the target Gaussian distribution, we simply feed in the required inputs, e.g.
+To use the algorithm to draw samples from the target Gaussian distribution, we simply feed in the required inputs, e.g.
 
 ```julia
 	# set the target posterior distribution to sample
@@ -561,7 +552,7 @@ Each MCMC chain simulates independently, to fully make use of modern computers' 
 # ╔═╡ 2628cd3b-d2dc-40b9-a0c2-1e6b79fb736b
 md"""
 
-*Why should we run parallel chains rather than a single long chain?* Note that ideally, we want the samples to be *independent*. Samples from one single chain is temporally dependent. Running multiple chains exploring the posterior landscape independently, when mixing together, produces more independent samples.  
+*Why should we run parallel chains rather than a single long chain?* Note that ideally, we want the samples to be *independent*. Samples from one single chain are temporally dependent. Running multiple chains exploring the posterior landscape independently, when mixing together, produces more independent samples.  
 """
 
 # ╔═╡ 5a7a300a-e2e0-4c99-9f71-077b43602fdd
@@ -578,7 +569,7 @@ md"""
 
 # ╔═╡ 0802dc90-8312-4509-82f0-6eca735e852b
 md"""
-MH algorithm's performance depends on the proposal's quality. And setting a suitable proposal distribution for an MH algorithm is not easy, especially when the target distribution is high-dimensional. As a rule of thumb, we should aim at an acceptance rate between 0.2 to 0.6. Too high or too low implies the chain is struggling. 
+MH algorithm's performance depends on the proposal's quality. And setting a suitable proposal distribution for an MH algorithm is not easy, especially when the target distribution is high-dimensional. As a rule of thumb, we should aim at an acceptance rate between 0.2 and 0.6. Too high or too low implies the chain is struggling. 
 
 **Acceptance rate too high** 
 
@@ -594,7 +585,7 @@ md"""
 
 **Acceptance rate too low** 
 
-Usually happens when ``\sigma^2_q`` is too large, the proposals jump further but likely to propose less desired locations ``\Rightarrow`` a lot of rejections ``\Rightarrow`` very temporal correlated samples.
+Usually happens when ``\sigma^2_q`` is too large, the proposals jump further but likely to propose less desired locations ``\Rightarrow`` a lot of rejections ``\Rightarrow`` very temporally correlated samples.
 
 The chain shown below employs a more audacious proposal distribution with ``\sigma_q^2 = 10.0``. As a result, most of the proposals are rejected which leads to an inefficient sampler (most of the samples are the same).
 """
@@ -660,7 +651,7 @@ md"""
 For example, the following plots show the four parallel MH chains for the bi-variate Gaussian example
 
 * the left two plots show the trace plots of four chains
-* the density of the right show fit to the four chains
+* the densities on the right show fits to the four chains
 
 It can be seen visually that all four chains converge to roughly the same equilibrium distributions.
 """
@@ -685,8 +676,8 @@ md"""
 
 # ╔═╡ 45eb8c7b-5f17-43ac-b412-0f3ced44a018
 md"""
-`FlexiChains.jl` also provides easy-to-use interfaces to tabulate important statistics of MCMC chains instances
-* `summarystats`: aggregates statistics such as mean, standard deviations, essential sample size, and the 5%, 50% and 95% percentiles etc 
+`FlexiChains.jl` also provides easy-to-use interfaces to tabulate important statistics of MCMC chain instances
+* `summarystats`: aggregates statistics such as mean, standard deviations, effective sample size, and the 5%, 50% and 95% percentiles etc 
 * `quantile`: other percentiles of the samples, *e.g.* `quantile(chain_mh, [0.025, 0.975])`
 
 
@@ -700,7 +691,7 @@ summarystats(chain_mh)
 
 # ╔═╡ e0e4f50c-52c0-4261-abae-3cf0399e04e0
 md"""
-# MCMC diagonistics
+# MCMC diagnostics
 """
 
 # ╔═╡ 81ce6e4c-ef48-4a07-9133-4414867c2b29
@@ -712,7 +703,7 @@ Markov chain theory only provides us with a *theoretical guarantee*:
 
 > if one simulates an MCMC chain *long enough*, *eventually* the sample empirical distribution will *converge* to the target posterior distribution. 
 
-Unfortunately, this is only a *theoretical guarantee*. We do not have the time and resources to run a chain indefinitely long. In practice, we simulate chains at fixed lengths and inpect the chains to check **convergence**.
+Unfortunately, this is only a *theoretical guarantee*. We do not have the time and resources to run a chain indefinitely long. In practice, we simulate chains at fixed lengths and inspect the chains to check **convergence**.
 
 
 
@@ -720,11 +711,11 @@ Unfortunately, this is only a *theoretical guarantee*. We do not have the time a
 
 ### MCMC metrics
 
-Luckily, there are multiple easy-to-compute metrics to diagnose a chain. Most of the techniques apply stationary time series models to access the performance of a chain. The most commonly used metrics are **$\hat R$ statistic**, and **effective sample size** (`ess`).
+Luckily, there are multiple easy-to-compute metrics to diagnose a chain. Most of the techniques apply stationary time series models to assess the performance of a chain. The most commonly used metrics are **$\hat R$ statistic**, and **effective sample size** (`ess`).
 
 **R̂ statistic (`rhat`)**  
 
-R̂ is a metric that measures the stability of a chain. Upon convergence, any chunk of a chain, e.g. the first and last halves of the chain, or parallel chains, should be *similar to each other*. ``\hat R`` statistic, which is defined as the ratio of within-chain to between-chain variability, should be close to one if all chains have converged. 
+R̂ is a metric that measures the stability of a chain. Upon convergence, any chunk of a chain, e.g. the first and last halves of the chain, or parallel chains, should be *similar to each other*. ``\hat R`` statistic, which compares the between-chain variability with the within-chain variability, should be close to one if all chains have converged. 
 
 
 > As a rule of thumb, a valid converging chain's ``\hat R`` statistic should be less than 1.01. 
@@ -735,7 +726,7 @@ R̂ is a metric that measures the stability of a chain. Upon convergence, any ch
 md"""
 **Effective sample size (`ess`)**
 
-The Traditional Monte Carlo method requires samples to be independent. However, MCMC samples are all dependent, as the chain is simulated in a Markovian fashion: the next sample depends on the previous state. It is worth noting that Monte Carlo estimation is still valid even when the samples are dependent as long as the chain has mixed well. However, the standard error of the estimation, in general, deteriorates when the samples are more dependent. 
+The traditional Monte Carlo method requires samples to be independent. However, MCMC samples are all dependent, as the chain is simulated in a Markovian fashion: the next sample depends on the previous state. It is worth noting that Monte Carlo estimation is still valid even when the samples are dependent as long as the chain has mixed well. However, the standard error of the estimation, in general, deteriorates when the samples are more dependent. 
 
 **`ess`** roughly estimates how many equivalent *independent* samples are in a dependent chain. Since samples in an MCMC chain are correlated, they contain less information than truly independent samples. `ess` therefore discounts the sample size by some factor that depends on the temporal correlation between the iterations.
 
@@ -770,7 +761,7 @@ md"""
 It can be observed that 
 * `ess`: `ess` are around 360, 20, and 134 respectively with the three algorithms, which implies efficiencies of 0.18, 0.01, and 0.067. The second algorithm with small proposal variance, although achieving a high acceptance rate, is the least efficient.
 
-* `rhat`: both the second and third algorithm's `rhat` > 1.01, which indicates they do not mix well.
+* `rhat`: both the second and third algorithms' `rhat` > 1.01, which indicates they do not mix well.
 """
 
 # ╔═╡ 2998ed6a-b505-4cfb-b5da-bdb3f887a646
@@ -786,12 +777,12 @@ Simple trace plots reveal a lot of information about a chain. One can diagnose a
 
 **What do bad chains look like?** The following two trace-plots show the chain traces of the two less desired MH algorithms for the bivariate Gaussian example: one with ``\sigma^2_q=0.005`` and ``\sigma^2_q=20``.
 
-Recall that when ``\sigma^2_q`` is too small, a chain proposes small changes at each iteration. As a result, the chain does not explore HPD region sufficiently well. If one splits the chain into two halves, the two chunks (with green and red backgrounds) exhibit drastic different values. 
+Recall that when ``\sigma^2_q`` is too small, a chain proposes small changes at each iteration. As a result, the chain does not explore the HPD region sufficiently well. If one splits the chain into two halves, the two chunks (with green and red backgrounds) exhibit drastically different values. 
 """
 
 # ╔═╡ 82dc987c-4649-4e65-83e7-e337be0e99e8
 md"""
-On the other hand, when ``\sigma^2_q`` is too large, the chain jumps back and force with large steps, resulting most proposals being rejected and old samples being retained. The chain becomes very *sticky*. The chain does not contain a lot of information comparing with independent samples.
+On the other hand, when ``\sigma^2_q`` is too large, the chain jumps back and forth with large steps, resulting in most proposals being rejected and old samples being retained. The chain becomes very *sticky*. The chain does not contain a lot of information compared with independent samples.
 
 """
 
@@ -818,7 +809,7 @@ Metropolis-Hastings is considered the mother of most modern MCMC algorithms. The
 md"""
 ## Gibbs sampling
 
-Gibbs sampling reduces a multivariate sampling problem to a series of uni-variate samplings. Assume the target distribution is bivariate with density ``p(\theta_1, \theta_2)``, and the chain is currently at state ``(\theta_1^{(r)}, \theta_2^{(r)})``, Gibbs sampling alternatively samples from their full conditionals in two steps:
+Gibbs sampling reduces a multivariate sampling problem to a series of uni-variate samplings. Assume the target distribution is bivariate with density ``p(\theta_1, \theta_2)``, and the chain is currently at state ``(\theta_1^{(r)}, \theta_2^{(r)})``, Gibbs sampling alternately samples from their full conditionals in two steps:
 
 * sample ``\theta_1^{(r+1)} \sim p(\theta_1|\theta_2^{(r)})``
 * sample ``\theta_2^{(r+1)} \sim p(\theta_2|\theta_1^{(r+1)})``
@@ -844,8 +835,8 @@ md"""
 # ╔═╡ 022b7068-de1b-4506-abf1-2289976f1597
 md"""
 
-!!! infor "Gibbs sampling"
-	0. Initialise ``\boldsymbol \theta^{(0)}=[\theta_1^{(0)},\theta_2^{(0)}, \ldots, \theta_D^{(0)} ]`` arbitrary
+!!! info "Gibbs sampling"
+	0. Initialise ``\boldsymbol \theta^{(0)}=[\theta_1^{(0)},\theta_2^{(0)}, \ldots, \theta_D^{(0)} ]`` arbitrarily
 	1. For ``r = 1,2,\ldots``:
 	   * sample dimension ``1``: 
 	   $$\theta_1^{(r)} \sim p(\theta_1|\theta_2^{(r-1)}, \ldots, \theta_D^{(r-1)})$$
@@ -867,7 +858,7 @@ One drawback of MH sampler is one needs to specify a proposal distribution. Gibb
 """
 
 # ╔═╡ aafd802c-e529-4116-8d58-13f2ba1c4e49
-Foldable("Further details on Gibbs sampling is a MH algorithm.", md"For simplicity, we only consider bivariate case. Assume the chain is currently at state ``\boldsymbol \theta^{(r)}=(\theta_1^{(r)}, \theta_2^{(r)})``, the proposal distribution proposes to move to a new state ``\boldsymbol \theta' = (\theta_1', \theta_2')`` with a proposal density
+Foldable("Further details on Gibbs sampling is a MH algorithm.", md"For simplicity, we only consider the bivariate case. Assume the chain is currently at state ``\boldsymbol \theta^{(r)}=(\theta_1^{(r)}, \theta_2^{(r)})``, the proposal distribution proposes to move to a new state ``\boldsymbol \theta' = (\theta_1', \theta_2')`` with a proposal density
 
 $$q(\boldsymbol \theta'|\boldsymbol \theta^{(r)}) = p(\theta_1'|\theta_2') \cdot \mathbf 1({\theta_2'= \theta_2^{(r)})},$$
 
@@ -961,7 +952,7 @@ begin
 end
 
 # ╔═╡ c9fa60c5-f216-4eb9-b052-b3472e551bdf
-Foldable("Julia code for the target distribution and visualisation.", md"By using Julia's `Distributions.jl` and `ForwardDiff.jl`, we can formulate the density and its corresponding gradient function as following:
+Foldable("Julia code for the target distribution and visualisation.", md"By using Julia's `Distributions.jl` and `ForwardDiff.jl`, we can formulate the density and its corresponding gradient function as follows:
 
 ```julia
 d1 = MvNormal([-4, 0], [2 1.5; 1.5 2])
@@ -975,7 +966,7 @@ d = MixtureModel([d1, d2, d3])
 ∇ℓ(x) = ForwardDiff.gradient(ℓ, x)
 ```
 
-The contour and surface of the targe distribution can be plotted easily via
+The contour and surface of the target distribution can be plotted easily via
 
 ```julia
 contour(-9:0.1:9, -6:0.1:6, (x,y) -> pdf(d, [x,y]), legend=false, ratio=1, xlim =[-9,9], ylim=[-6,6])
@@ -987,7 +978,7 @@ surface(-9:0.1:9, -6:0.1:6, (x,y) -> pdf(d, [x,y]), legend=false)
 # ╔═╡ 89a6cb78-b3e2-4780-9961-679a73967f5e
 md"""
 #### A useful physics metaphor
-A very useful metaphor to understand the Hamiltonian sampler is to **imagine a hockey pluck sliding over a surface of the negative target distribution without friction**. The surface is formed by the negative target density (i.e. flip the surface plot, and intuitively a mountain becomes a valley).
+A very useful metaphor to understand the Hamiltonian sampler is to **imagine a hockey puck sliding over a surface of the negative target distribution without friction**. The surface is formed by the negative target density (i.e. flip the surface plot, and intuitively a mountain becomes a valley).
 
 """
 
@@ -996,18 +987,18 @@ surface(-9:0.1:9, -6:0.1:6, (x,y) -> -pdf(d, [x,y]), legend=false, title="Negati
 
 # ╔═╡ ba2545d4-cc39-4069-b6a4-a60f15911cec
 md"""
-At each iteration, a random initial force (usually drawn from a Gaussian) is applied to the pluck, the pluck then slides in the landscape to reach the next state. 
+At each iteration, a random initial force (usually drawn from a Gaussian) is applied to the puck, the puck then slides in the landscape to reach the next state. 
 
-A numerical algorithm called *Leapfrog* integration is usually used to simulate the movement of the pluck. In particular, the trajectory is simulated by a sequence of ``T`` steps with length ``\epsilon``. The two tuning parameters are:
+A numerical algorithm called *Leapfrog* integration is usually used to simulate the movement of the puck. In particular, the trajectory is simulated by a sequence of ``T`` steps with length ``\epsilon``. The two tuning parameters are:
 * ``\epsilon``: each *Leapfrog*'s step length
 * `T`: total number of steps taken to form the whole trajectory
-Therefore, the total length of the pluck's movement is proportional to ``\epsilon \times T``.
+Therefore, the total length of the puck's movement is proportional to ``\epsilon \times T``.
 
 
 
 The animation below demonstrates the idea, where 10 independent HMC proposals are simulated from an initial starting location at ``[0, 2.5]`` by the *Leapfrog* algorithm:
-* 10 different random forces of different directions and strengths were applied to the pluck
-* the plank follows the law of physics to explore the landscape (note how the plucks move around the curvature of the valley)
+* 10 different random forces of different directions and strengths were applied to the puck
+* the puck follows the law of physics to explore the landscape (note how the pucks move around the curvature of the valley)
 
 """
 
@@ -1073,12 +1064,12 @@ md"""
 
 # Conclusion
 
-In this section, we have introduced MCMC, a class practical computational method for Bayesian inference. MCMC aims at generating Monte Carlo samples from a target distribution, where the unknown normalising constant is not required. All inference questions can then be calculated by Monte Carlo estimation, which is scalable even if the parameter space is of high dimensions. 
+In this section, we have introduced MCMC, a class of practical computational methods for Bayesian inference. MCMC aims at generating Monte Carlo samples from a target distribution, where the unknown normalising constant is not required. All inference questions can then be calculated by Monte Carlo estimation, which is scalable even if the parameter space is of high dimensions. 
 
 
 However, sampling from a general high-dimensional distribution *efficiently* is not trivial. Traditional MCMC algorithms, such as Metropolis-Hastings and Gibbs sampling, suffer from random walk behaviour. More advanced algorithms, such as Hamiltonian sampler which employs gradient information of the target distribution, usually perform better.
 
-Implementing MCMC algorithms by oneself clearly is not idea. Luckily, as an end user, one rarely needs to implement a MCMC algorithm. In the next chapter, we will see how probabilistic programming software such as `Turing.jl` simplifies the process. One only usually needs to specify a Bayesian model and leave the MCMC sampling task to the software. Nevertheless, the user still needs to be able to do practical convergence diagnoistics to check the quality of the sample, which arguably is the most important takeaway knowledge for an applied Bayesian inference user. 
+Implementing MCMC algorithms by oneself clearly is not ideal. Luckily, as an end user, one rarely needs to implement an MCMC algorithm. In the next chapter, we will see how probabilistic programming software such as `Turing.jl` simplifies the process. One only usually needs to specify a Bayesian model and leave the MCMC sampling task to the software. Nevertheless, the user still needs to be able to do practical convergence diagnostics to check the quality of the sample, which arguably is the most important takeaway knowledge for an applied Bayesian inference user. 
 
 Some important concepts/terminologies about MCMC are summarised below:
 * **MCMC**: aims at generating samples from a non-normalised distribution; the **Markov chain** samples can then be used for **Monte Carlo** estimation
@@ -1104,22 +1095,13 @@ md"""
 [^3]: [Neal, Radford M. "MCMC using Hamiltonian dynamics." Handbook of markov chain monte carlo 2.11 (2011): 2.](https://arxiv.org/pdf/1206.1901.pdf)  
 """
 
-# ╔═╡ b54ea9c8-a62c-4ff7-a790-bf0f6a144332
-md"
-
-[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section4_turing.html)
-"
-
 # ╔═╡ 6a9863cb-3067-4250-ad89-6a1c8dc1fddc
 md"""
 # Appendix
 """
 
 # ╔═╡ ca2662a9-2754-45c1-9ce8-5b8599eef240
-md"**Juia code used for this chapter**"
+md"**Julia code used for this chapter**"
 
 # ╔═╡ 9375f800-7c4b-4cae-b263-f17198b04011
 md"""
@@ -4033,7 +4015,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╔═╡ Cell order:
 # ╟─ce716e92-0c3c-11ed-364f-2f8266fa10f2
 # ╟─8daf0123-b22e-4cda-8eec-7cad3484c8e0
-# ╟─bcc4c430-92ee-4a4a-8744-0b0e2508211a
 # ╟─70f5222b-aadf-4dc0-bc03-b1d10e7db8b6
 # ╟─46af5470-afc8-47a8-a6c4-07de22105e91
 # ╟─f9584f19-9020-481d-93b2-8d52e8c4bdfc
@@ -4165,7 +4146,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─ad463d15-aa9b-4c43-8732-d23a7a920f5f
 # ╟─2f2c94fd-a2f2-45f8-a284-78d73721f623
 # ╟─d56be408-3517-45a4-88e8-56e194ce33f0
-# ╟─b54ea9c8-a62c-4ff7-a790-bf0f6a144332
 # ╟─6a9863cb-3067-4250-ad89-6a1c8dc1fddc
 # ╟─ca2662a9-2754-45c1-9ce8-5b8599eef240
 # ╟─9375f800-7c4b-4cae-b263-f17198b04011

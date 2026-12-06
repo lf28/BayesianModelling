@@ -24,14 +24,6 @@ end;
 # ╔═╡ 904c5f8d-e5a9-4f18-a7d7-b4561ad37655
 TableOfContents()
 
-# ╔═╡ 085021d6-4565-49b2-b6f5-10e2fdfff15b
-md"
-[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section3_mcmc.html)
-"
-
 # ╔═╡ 613a65ce-9384-46ed-ab0d-abfda374f73c
 md"""
 
@@ -114,7 +106,7 @@ For the coin flipping example, the conjugate prior is
 ```math
 p(\theta) = \texttt{Beta}(\theta; a_0, b_0) = \frac{1}{\text{B}(a_0, b_0)} \theta^{a_0-1}(1-\theta)^{b_0-1},
 ```
-where ``a_0,b_0 >0`` are the prior's parameter and ``B(a_0,b_0)``, the beta function, is a normalising constant for the Beta distribution: *i.e.* ``\mathrm{B}(a_0, b_0) = \int_0^1 \theta^{a_0-1}(1-\theta)^{b_0-1}\mathrm{d}\theta``. 
+where ``a_0,b_0 >0`` are the prior's parameters and ``B(a_0,b_0)``, the beta function, is a normalising constant for the Beta distribution: *i.e.* ``\mathrm{B}(a_0, b_0) = \int_0^1 \theta^{a_0-1}(1-\theta)^{b_0-1}\mathrm{d}\theta``. 
 
 
 *Remarks.
@@ -135,7 +127,7 @@ end
 # ╔═╡ 0437436b-16b9-4c90-b554-f7cf5ea8b4c0
 md"""
 
-Apply Baye's rule, we can find the posterior is still of a Beta form (therefore the conjugacy holds):
+Applying Bayes' rule, we can find the posterior is still of a Beta form (therefore the conjugacy holds):
 
 ```math
 p(\theta|\mathcal D) = \texttt{Beta}(\theta; a_N, b_N) = \frac{1}{\text{B}(a_N, b_N)} \theta^{a_N-1}(1-\theta)^{b_N-1},
@@ -148,7 +140,7 @@ where ``a_N= a_0 + N_h`` and ``b_N = b_0 + N - N_h``; and ``N_h = \sum_i d_i`` i
 
 # ╔═╡ 13f7968f-fde3-4204-8237-ab33a2a5cfd0
 Foldable("Details about Beta-Binomial model's conjugacy", md"
-Apply Baye's rule, we have 
+Applying Bayes' rule, we have 
 
 ```math
 \begin{align}
@@ -159,7 +151,7 @@ p(\theta|\mathcal D) &\propto p(\theta) p(\mathcal D|\theta) \\
 \end{align} 
 ```
 where ``a_N= a_0 + N_h`` and ``b_N = b_0 + N - N_h``.
-Next we needs to normalise the non-normalised posterior to find the exact posterior distribution. The normalising constant is:
+Next we need to normalise the non-normalised posterior to find the exact posterior distribution. The normalising constant is:
 
 $$\int_{0}^1 \theta^{a_N -1}(1-\theta)^{b_N -1} d\theta$$
 
@@ -172,7 +164,7 @@ $$p(\theta|\mathcal D) =\text{Beta}(a_N, b_N).$$
 md"""
 For our example, we have observed ``N_h = 7`` number of heads in the 10 tosses. Therefore, if we choose a prior of 
 ``p(\theta)= \texttt{Beta}(1, 1),``
-The updated posterior is 
+the updated posterior is 
 
 $$p(\theta|\mathcal D)= \texttt{Beta}(1+7, 1+3).$$
 
@@ -197,7 +189,7 @@ Conjugate priors usually lead to very convenient posterior computation. For the 
 $$a_N= a_0+ N_h\;\; b_N= b_0+N_t.$$ If we choose a truncated Gaussian prior, then the posterior distribution is much harder to compute. For more general prior choices, we need to resort to advanced methods like Markov Chain Monte Carlo (MCMC).
 
 
-The updated parameters ``a_N`` ``b_N`` are the posterior counts of the heads and tails. And they together determine the shape of the posterior (check the plot above). For our case, the posterior peaks at ``0.7`` which is in agreement with the oberved data. And the posterior mean is ``\frac{8}{8+4} \approx 0.67``.
+The updated parameters ``a_N`` ``b_N`` are the posterior counts of the heads and tails. And they together determine the shape of the posterior (check the plot above). For our case, the posterior peaks at ``0.7`` which is in agreement with the observed data. And the posterior mean is ``\frac{8}{8+4} \approx 0.67``.
 
 As a result, we can interpret the prior parameters ``a_0, b_0`` as some pseudo observations contained in the prior distribution. For example, ``a_0=b_0=1`` implies the prior contains one pseudo count of head and tail each (therefore, the prior is flat). 
 
@@ -207,7 +199,7 @@ As a result, we can interpret the prior parameters ``a_0, b_0`` as some pseudo o
 # ╔═╡ 7fd2a003-bed6-45d4-8335-f8d4f149c8d8
 md"""
 
-*Remark. One benefit of Bayesian inference arises when we have observed little data. Assume we have only tossed the coin twice and observed two heads: i.e. ``N_h=2, N_t=0``. Frequentist's estimation of the bias will be ``\hat{\theta}=\frac{N_h}{N_h+N_t}=0``, the observed frequency. This is clearly an over-confident conclusion (a.k.a. over-fitting). After all, we have only observed two data points. On the other hand, the Bayesian estimation will make better sense. The posterior is ``p(\theta|N_h=2, N_t=0) = \texttt{Beta}(3, 1),`` which is plotted below. The posterior peaks at 1.0 but there is a great amount of uncertainty about the bias, which leads to a posterior mean ``E[\theta|\mathcal D] =\frac{3}{3+1} = 0.75``. One should expect 0.75 (a.k.a. a maximum a posteriori estimator) makes better sense here. However, as stated before, a true Bayesian answer is to report the posterior distribution as an answer.*
+*Remark. One benefit of Bayesian inference arises when we have observed little data. Assume we have only tossed the coin twice and observed two heads: i.e. ``N_h=2, N_t=0``. Frequentist's estimation of the bias will be ``\hat{\theta}=\frac{N_h}{N_h+N_t}=1``, the observed frequency. This is clearly an over-confident conclusion (a.k.a. over-fitting). After all, we have only observed two data points. On the other hand, the Bayesian estimation will make better sense. The posterior is ``p(\theta|N_h=2, N_t=0) = \texttt{Beta}(3, 1),`` which is plotted below. The posterior peaks at 1.0 but there is a great amount of uncertainty about the bias, which leads to a posterior mean ``E[\theta|\mathcal D] =\frac{3}{3+1} = 0.75``. One should expect 0.75 (the posterior mean estimator) makes better sense here. However, as stated before, a true Bayesian answer is to report the posterior distribution as an answer.*
 
 
 $(begin
@@ -231,7 +223,7 @@ end;
 
 # ╔═╡ 754c5fe2-3899-4467-8fd4-828fb0ec5040
 md"""
-**Sequential update.** The conjugacy also provides us a computational cheap way to sequentially update the posterior. Due to the independence assumption, we do not need to calculate the posterior in one go, but update the posterior incrementally as data arrives.
+**Sequential update.** The conjugacy also provides us with a computationally cheap way to sequentially update the posterior. Due to the independence assumption, we do not need to calculate the posterior in one go, but update the posterior incrementally as data arrives.
 
 ```math
 \begin{align}
@@ -260,7 +252,7 @@ Note that the function ``\mathbf{1}(\cdot)`` returns 1 if the test result of the
 
 # ╔═╡ 2ba73fd3-ae2b-4347-863f-28e6c21e7a91
 md"""
-We apply the sequantial learning algorithm to the simulated data. The posterior update starts from a vague flat prior. As more data are observed and absorbed into the posterior, the posterior distribution is more and more informative and finally recovers the final posterior.
+We apply the sequential learning algorithm to the simulated data. The posterior update starts from a vague flat prior. As more data are observed and absorbed into the posterior, the posterior distribution is more and more informative and finally recovers the final posterior.
 """
 
 # ╔═╡ 56e80a69-6f84-498d-b04e-5be59c1488eb
@@ -292,7 +284,7 @@ end
 # ╔═╡ 65f0dc31-c2bd-464f-983a-9f4ca2c04a35
 md"""
 
-#### Examples: Gamma-Gaussian model
+#### Example: Gamma-Gaussian model
 
 > Assume we have made ``N`` independent samples from a Gaussian distribution with known ``\mu`` but unknown variance ``\sigma^2>0``. What is the observation variance ``\sigma^2`` ?
 
@@ -301,7 +293,7 @@ It is more convenient to model the precision ``\phi\triangleq 1/\sigma^2``. A co
 A Gamma distribution, parameterised with a shape  ``a_0>0``,  and a rate parameter ``b_0>0``, has a probability density function:
 
 ```math
-p(\phi; a_0, b_0) = \texttt{Gamma}(\phi; a_0, b_0)=\frac{b_0^{a_0}}{\Gamma(b_0)} \phi^{a_0-1} e^{-b_0\phi}.
+p(\phi; a_0, b_0) = \texttt{Gamma}(\phi; a_0, b_0)=\frac{b_0^{a_0}}{\Gamma(a_0)} \phi^{a_0-1} e^{-b_0\phi}.
 ```
 """
 
@@ -330,7 +322,7 @@ The likelihood, therefore, is a product of Gaussian likelihoods:
 p(\mathcal D|\mu, \phi) = \prod_{n=1}^N p(d_n|\mu, \phi) = \prod_{n=1}^N \mathcal N(d_n; \mu, 1/\phi) .
 ```
 
-It can be shown that the posterior formed according to Baye's rule
+It can be shown that the posterior formed according to Bayes' rule
 
 ```math
 
@@ -375,7 +367,7 @@ Foldable("Derivation details on the Gamma-Gaussian conjugacy.", md"
 &= \phi^{a_N-1} e^{- b_N \phi}, 
 \end{align}
 ```
-where ``a_n= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.`` Note this is a unnormalised Gamma distribution (whose normalising constant can be read off directly from a Gamma distribution), therefore 
+where ``a_N= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.`` Note this is an unnormalised Gamma distribution (whose normalising constant can be read off directly from a Gamma distribution), therefore 
 
 
 $$p(\phi|\mathcal D)= \text{Gamma}(a_N, b_N).$$
@@ -384,7 +376,7 @@ $$p(\phi|\mathcal D)= \text{Gamma}(a_N, b_N).$$
 
 # ╔═╡ edbf5fa3-a064-47a4-9ff4-a93dbd7b9112
 md"""
-**Demonstration:** We first simulate ``N=100`` Gaussian observations with unknown ``\mu=0`` and ``\phi= 1/\sigma^2 = 2``.
+**Demonstration:** We first simulate ``N=100`` Gaussian observations with known ``\mu=0`` and unknown ``\phi= 1/\sigma^2 = 2``.
 
 """
 
@@ -475,7 +467,7 @@ md"""
 
 All priors can be largely classified into two groups: **informative** prior and **non-informative** prior.
 
-**Non-informative** prior, as the name suggests, contains no information in the prior [^1] and *let the data speak for itself*. For our coin-flipping case, a possible choice is a flat uniform prior: *i.e.* ``p(\theta) \propto 1`` when ``\theta\in[0,1]``. 
+**Non-informative** prior, as the name suggests, contains no information in the prior [^1] and *lets the data speak for itself*. For our coin-flipping case, a possible choice is a flat uniform prior: *i.e.* ``p(\theta) \propto 1`` when ``\theta\in[0,1]``. 
 
 
 **Informative** prior, on the other hand, contains the modeller's subjective prior judgement. 
@@ -497,7 +489,7 @@ nh, nt= 7, 3
 plot(Beta(1+7,1+3), lw=2,xlabel=L"\theta", ylabel="density", label=L"\texttt{Beta}(1+7,1+3)", title="Posteriors with different priors",legend=:topleft)
 plot!(Beta(2+7,2+3), lw=2,label= L"\texttt{Beta}(2+7,2+3)")
 plot!(Beta(3+7,3+3), lw=2,label= L"\texttt{Beta}(3+7,3+3)")
-plot!(Beta(5+7,5+3), lw=2,label= L"\texttt{Beta}(5+3,5+3)")
+plot!(Beta(5+7,5+3), lw=2,label= L"\texttt{Beta}(5+7,5+3)")
 vline!([mean(Beta(5+7, 5+3))], color=4, ls=:dash, lw=2, label="")
 vline!([mean(Beta(1+7, 1+3))], color=1, ls=:dash, lw=2, label="")
 vline!([mean(Beta(2+7, 2+3))], color=2, ls=:dash, lw=2, label="")
@@ -540,7 +532,7 @@ However, there are problems in which more elaborate modelling assumptions are re
 md"""
 
 !!! question "Seven scientist problem"
-	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (*i.e.* to have small observation variance ``\sigma^2``, and some of them to turn in wildly inaccurate answers (*i.e.* to have enormous measurement error). What is the unknown signal ``\mu``?
+	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (*i.e.* to have small observation variance ``\sigma^2``), and some of them to turn in wildly inaccurate answers (*i.e.* to have enormous measurement error). What is the unknown signal ``\mu``?
 
 	The seven measurements are:
 
@@ -619,7 +611,7 @@ To put them together, the full Bayesian model is:
 \end{align}
 ```
 **Computation:**
-After specifying the model, we need to apply Baye's rule to compute the posterior distribution:
+After specifying the model, we need to apply Bayes' rule to compute the posterior distribution:
 
 ```math
 \begin{align}
@@ -629,7 +621,7 @@ p(\mu, \phi|\mathcal D) &\propto p(\mu, \phi) p(\mathcal D|\mu, \phi)
 &= p(\mu)p(\phi) \prod_{n=1}^N p(d_n|\mu, \phi);
 \end{align}
 ```
-where we have assumed the prior for ``\mu`` and ``\phi`` are independent. Sub-in the definition of the prior and likelihood, we can plot the posterior.
+where we have assumed the priors for ``\mu`` and ``\phi`` are independent. Sub-in the definition of the prior and likelihood, we can plot the posterior.
 """
 
 # ╔═╡ d6056188-9a46-4b5f-801b-e028b6eb0b7f
@@ -671,7 +663,7 @@ p(\mu|\mathcal D) &= \int_0^\infty p(\mu, \phi|\mathcal D) \mathrm{d}\phi \\
 &= p(\mu)\frac{\Gamma(a_N)}{b_N^{a_N}},
 \end{align}
 ```
-where ``a_n= a_0 +\frac{N}{2}`` and ``b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}``. Note that we have used the normalising constant trick of Gamma distribution in the second last step, where we recognise ``\phi^{a_N-1} e^{- b_N \phi}`` is the unnormalised part of a Gamma distribution with ``a_N, b_N`` as parameters; Then the corresponding Gamma density must integrate to one:
+where ``a_N= a_0 +\frac{N}{2}`` and ``b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}``. Note that we have used the normalising constant trick of Gamma distribution in the second last step, where we recognise ``\phi^{a_N-1} e^{- b_N \phi}`` is the unnormalised part of a Gamma distribution with ``a_N, b_N`` as parameters; then the corresponding Gamma density must integrate to one:
 
 ```math
 \int_{0}^\infty \frac{b_N^{a_N}}{\Gamma(a_N)}\phi^{a_N-1} e^{- b_N \phi}\mathrm{d}\phi =1,
@@ -725,7 +717,7 @@ md"""
 md"""
 
 **Modelling:**
-The i.i.d assumption does not reflect the subtleties of the data generation process. A better model should assume each observation follows an independent but not identical Gaussian distribution. In particular, for each scientist, we should introduce their own observation precision, ``\phi_n \triangleq \sigma^2_n`` to reflect their "different levels of experimental skills".
+The i.i.d assumption does not reflect the subtleties of the data generation process. A better model should assume each observation follows an independent but not identical Gaussian distribution. In particular, for each scientist, we should introduce their own observation precision, ``\phi_n \triangleq 1/\sigma^2_n`` to reflect their "different levels of experimental skills".
 
 
 The improved model now includes 7+1 unknown parameters: the unknown signal ``\mu`` and the observation precisions ``\{\phi_n\}_{n=1}^7`` for each of the seven scientists:
@@ -798,7 +790,7 @@ The posterior distribution looks more complicated now but makes much better sens
 * the mode now correctly sits around 10 (circa 9.7)
 * also note a few small bumps near locations of -27 and 3.5
 
-The posterior makes much better sense. It not only correctly identifies the consensus of the majority of the scientists (*i.e.* scientists C, D, E,..., G) and also takes into account scientists A and B's noisy observations.
+The posterior makes much better sense. It not only correctly identifies the consensus of the majority of the scientists (*i.e.* scientists C, D, E,..., G) but also takes into account scientists A and B's noisy observations.
 """
 
 # ╔═╡ d6341bf9-7a95-4a10-8a26-9495b724b907
@@ -819,7 +811,7 @@ md"""
 
 Bayesian inference provides a great amount of modelling freedom to its user. The modeller, for example, can incorporate his or her expert knowledge in the prior distribution and also choose a suitable likelihood that best matches the data generation process. However, greater flexibility comes with a price. The modeller also needs to take full responsibility for the modelling decisions. To be more specific, for a Bayesian model, one at least needs to check whether
 * the prior makes sense?
-* the generative model as a whole (*i.e.* prior plus likelihood) match the observed data? 
+* the generative model as a whole (*i.e.* prior plus likelihood) matches the observed data? 
 In other words, the user needs to **validate the model** before making any final inference decisions. **Predictive checks** are a great way to empirically validate a model's assumptions.
 """
 
@@ -833,7 +825,7 @@ The idea of predictive checks is to generate future *pseudo observations* based 
 
 $$\mathcal{D}^{(r)} \sim p(\mathcal D_{\textit{pred}}|\mathcal D, \mathcal M), \;\; \text{for }r= 1\ldots, R$$ 
 
-where ``\mathcal D`` is the observed data and ``\mathcal M`` denotes the Bayesian model. Note that the posterior predictive distribution indicates what future data might look like, given the observed data and our model. If the model assumptions (both the prior and likelihood) are reasonable, we should expect the generated pseudo data "agree with" the observed. 
+where ``\mathcal D`` is the observed data and ``\mathcal M`` denotes the Bayesian model. Note that the posterior predictive distribution indicates what future data might look like, given the observed data and our model. If the model assumptions (both the prior and likelihood) are reasonable, we should expect the generated pseudo data to "agree with" the observed. 
 
 Comparing vector data is not easy (note that a sample ``\mathcal D`` is usually high-dimensional). In practice, we compute the predictive distribution of some summary statistics, say mean, variance, median, or any meaningful statistic instead, and visually check whether the observed statistic falls within the predictions' possible ranges. 
 
@@ -884,7 +876,7 @@ p(\mathcal D_{pred}|\mathcal D, \mathcal M) = \int p(\mathcal D_{pred} |\theta, 
 The integration in general is intractable. However, we can rely on sampling-based methods to approximate the integration.
 
 
-!!! information ""
+!!! info ""
 	Repeat the following many times:
 	
 	1. Draw one sample from the posterior (or the prior for prior predictive): $$\tilde \theta \sim p(\theta|\mathcal D)$$
@@ -938,7 +930,7 @@ we can therefore retain the marginal sample ``\{\tilde{\mathcal{D}}\}`` to appro
 md"""
 ### Example: coin-flipping model
 
-For the conjugate coin-flipping model, the parameter sampling step is straightforward since both the prior and posterior distributions ``p(\theta|\mathcal M)`` (or ``p(\theta|\mathcal M)``) are both Beta distributed. 
+For the conjugate coin-flipping model, the parameter sampling step is straightforward since both the prior and posterior distributions ``p(\theta|\mathcal M)`` (or ``p(\theta|\mathcal D, \mathcal M)``) are Beta distributed. 
 
 Similarly, it is also easy to simulate coin flip observations conditional on the bias ``\theta``. For example, one can simulate a tuple ``(\theta, \mathcal D_{pred})`` in Julia by
 
@@ -1004,7 +996,7 @@ end
 # ╔═╡ 461dd52d-478e-4b1e-b0e0-55ecb98d4022
 md"""
 
-It can be observed that the prior (blue curve) has a strong belief that the coin is biased towards the head, which does not agree with the observed data (7 out of 10 tosses are head)! As a result, the posterior is heavily influenced by the prior and deviates a lot from the observed frequency.
+It can be observed that the prior (blue curve) has a strong belief that the coin is biased towards the head, which does not agree with the observed data (7 out of 10 tosses are heads)! As a result, the posterior is heavily influenced by the prior and deviates a lot from the observed frequency.
 """
 
 # ╔═╡ 97f2393d-d433-40b6-8189-61f0aace3760
@@ -1071,14 +1063,14 @@ To carry out posterior predictive checks, one can plot KDE densities of each sim
 
 # ╔═╡ 2ca82ec8-5350-4d21-9738-487d4181bf73
 md"""
-**Predictive check on the correct model.** We carry out the same check on the more realistic model where each scientist has his/her own observation precision parameter. The plot of both the observed and simulated posterior predictive densities is shown below. Compared with the previous model, the pseudo observation look alike the observed: which indicates the data generation scheme of the model matches better with the observed.
+**Predictive check on the correct model.** We carry out the same check on the more realistic model where each scientist has his/her own observation precision parameter. The plot of both the observed and simulated posterior predictive densities is shown below. Compared with the previous model, the pseudo observations look like the observed: which indicates the data generation scheme of the model matches better with the observed.
 
 """
 
 # ╔═╡ 0864aa09-97b0-4421-b3be-2c621323503a
 md"""
 
-## What's next ?
+## What's next?
 
 Bayesian inference is powerful but the drawback is that it cannot be simply treated as a black box. One does need to understand the problem and come up with a  model that matches the problem's context, *i.e.* a story about the hypothetical data generation process. In this chapter, we have focused on some **general** modelling concepts and tools. More task-specific, such as linear regression and classification, details will be introduced later in the second half of the course. 
 
@@ -1094,16 +1086,8 @@ md"""
 
 [^1]: [MacKay, D. J. C. Information Theory, Inference, and Learning Algorithms. (Cambridge University Press, 2003).](https://www.inference.org.uk/itprnn/book.pdf)
 
-[^2]: Simulating predictive data for this case is bit more involved. The difficulty lies in simulating posterior samples from the posterior distribution: ``p(\mu, \{\phi_n\}|\mathcal D)``. The joint distribution is not in any simple form. We need algorithms such as MCMC to draw samples from such a complicated posterior. MCMC will be introduced in the next chapter.
+[^2]: Simulating predictive data for this case is a bit more involved. The difficulty lies in simulating posterior samples from the posterior distribution: ``p(\mu, \{\phi_n\}|\mathcal D)``. The joint distribution is not in any simple form. We need algorithms such as MCMC to draw samples from such a complicated posterior. MCMC will be introduced in the next chapter.
 """
-
-# ╔═╡ 567665ad-d548-4ccd-aebe-dd3ccbc2a535
-md"
-[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section3_mcmc.html)
-"
 
 # ╔═╡ 83bf58df-e2d0-4552-98b7-29ce0ce5fb5e
 md"""
@@ -2946,7 +2930,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╔═╡ Cell order:
 # ╟─69b19a54-1c79-11ed-2a22-ebe65ccbfcdb
 # ╟─904c5f8d-e5a9-4f18-a7d7-b4561ad37655
-# ╟─085021d6-4565-49b2-b6f5-10e2fdfff15b
 # ╟─613a65ce-9384-46ed-ab0d-abfda374f73c
 # ╟─5b4c3b01-bd19-4085-8a83-781086c85825
 # ╟─0c123e4e-e0ff-4c47-89d6-fdf514f9e9d0
@@ -3028,7 +3011,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═dae0d74e-3f6d-4f5d-8ece-390a4e1a170a
 # ╟─0864aa09-97b0-4421-b3be-2c621323503a
 # ╟─058134b1-19b0-4f19-9508-e288e613b116
-# ╟─567665ad-d548-4ccd-aebe-dd3ccbc2a535
 # ╟─83bf58df-e2d0-4552-98b7-29ce0ce5fb5e
 # ╠═2747567e-dcab-4a99-885f-5bb19a33ab27
 # ╠═bcfd15ba-807f-4886-86fd-3e8e8661a87b

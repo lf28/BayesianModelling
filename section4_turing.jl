@@ -32,13 +32,6 @@ Logging.disable_logging(Logging.Warn);
 # ╔═╡ a89d9509-7564-4b6e-bba6-0de1f3f7d64e
 TableOfContents()
 
-# ╔═╡ b879d404-343c-4de4-91e1-5dcf6031ad3f
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section5_regressions.html)
-"
-
 # ╔═╡ 82b6f501-bada-4bf3-a7a7-c325bc48e754
 md"""
 
@@ -205,7 +198,7 @@ chain = sample(model, mcmc_algorithm, mc;
 
 The first three compulsory arguments are  
 * `model`: a Turing model should be the first argument, e.g. `cf_model`
-* `mcmc_algorithm`: can be one of the available MCMC samplers, such as a Hamiltonian sampler with a certain step length and size: `HMC(0.05, 10)`; or HMC's more user-friendly extension No-U-turn sampler: `NUTS()` (which automatically choose the step size and length)
+* `mcmc_algorithm`: can be one of the available MCMC samplers, such as a Hamiltonian sampler with a certain step length and size: `HMC(0.05, 10)`; or HMC's more user-friendly extension No-U-turn sampler: `NUTS()` (which automatically chooses the step size and length)
 * `mc`: how many MCMC samples to draw, e.g. `3000`
 
 The optional arguments (by Julia's convention optional arguments are specified after `;`) are
@@ -253,7 +246,7 @@ md"""
 By default, `Turing` uses `ForwardDiff`. One can change the AD backend by `setadbackend(:backend)`, e.g. `setadbackend(:forwarddiff)`, `setadbackend(:tracker)`, `setadbackend(:reversediff)`, or `setadbackend(:zygote)`.
 
 As a rule of thumb, use forward-mode AD for models with few parameters (say less than 50) and reverse-mode AD for models with many parameters. If you use reverse-mode AD, in particular with Tracker or Zygote, you should avoid
-    loops and use vectorized operations.
+    loops and use vectorised operations.
 """
 
 # ╔═╡ f56ea0d7-c4e8-469e-9863-adc2d9c917be
@@ -282,7 +275,7 @@ The Bayesian model starts with a generation process for the unknown (or prior) a
 \theta \sim \texttt{Beta}(a_0, b_0);
 ```
 
-2. then a total 10 coin tosses are drawn from the coin with the bias ``\theta``. for ``n = 1,\ldots, 10``
+2. then a total of 10 coin tosses are drawn from the coin with the bias ``\theta``. for ``n = 1,\ldots, 10``
 
 ```math
 d_n \sim \texttt{Bernoulli}(\theta).
@@ -292,7 +285,7 @@ d_n \sim \texttt{Bernoulli}(\theta).
 
 # ╔═╡ 55f5190d-d3dc-43e4-8e4f-1f42115fb6b2
 Foldable("Exact Bayesian computation with the conjugate prior model.", md"
-Since a conjugate prior is used, the posterior computation is very straightforward. Apply Baye's rule, we find the posterior is 
+Since a conjugate prior is used, the posterior computation is very straightforward. Applying Bayes' rule, we find the posterior is 
 
 
 ```math
@@ -301,7 +294,7 @@ p(\theta|\mathcal D) = \texttt{Beta}(\theta; a_N, b_N) = \frac{1}{\text{B}(a_N, 
 
 where ``a_N= a_0 + N_h`` and ``b_N = b_0 + N - N_h``; and ``N_h = \sum_i d_i`` is the total number of heads observed in the ``N`` tosses.
 
-Apply Baye's rule, we have 
+Applying Bayes' rule, we have
 
 ```math
 \begin{align}
@@ -312,7 +305,7 @@ p(\theta|\mathcal D) &\propto p(\theta) p(\mathcal D|\theta) \\
 \end{align} 
 ```
 where ``a_N= a_0 + N_h`` and ``b_N = b_0 + N - N_h``.
-Next we needs to normalise the non-normalised posterior to find the exact posterior distribution. The normalising constant is:
+Next we need to normalise the non-normalised posterior to find the exact posterior distribution. The normalising constant is:
 
 $$\int_{0}^1 \theta^{a_N -1}(1-\theta)^{b_N -1} d\theta$$
 
@@ -322,7 +315,7 @@ $$p(\theta|\mathcal D) =\text{Beta}(a_N, b_N).$$
 
 To demonstrate the idea, we choose a noninformative flat prior ``a_0=b_0 =1``; the posterior is of a Beta form with updated counts of heads and tails: 
 
-$$p(\theta|\mathcal D) = \texttt{Beta}(8, 4).$$ The corresponding prior and update posterior is shown below. The posterior (light orange curve) updates the flat prior (blue curve) by incorporating the likelihood. Since 7 out of the 10 tosses are head, the posterior correctly reflects this observed information. 
+$$p(\theta|\mathcal D) = \texttt{Beta}(8, 4).$$ The corresponding prior and updated posterior are shown below. The posterior (light orange curve) updates the flat prior (blue curve) by incorporating the likelihood. Since 7 out of the 10 tosses are heads, the posterior correctly reflects this observed information. 
 ")
 
 # ╔═╡ b49725d0-8239-4129-b0d6-982f998be91f
@@ -372,11 +365,11 @@ end;
 # ╔═╡ 139a1d54-b018-4de4-9a9f-ec9cf429b3a1
 md"""
 
-**Inference:** To infer the model, we run a MCMC algorithm to sample from the posterior
+**Inference:** To infer the model, we run an MCMC algorithm to sample from the posterior
 
 * all random variables specified with `~` (except the observed `data`) will be sampled in the MCMC algorithm
 
-For example, the following command can be used to draw 2000 samples with a HMC sampler.
+For example, the following command can be used to draw 2000 samples with an HMC sampler.
 """
 
 # ╔═╡ 7d13ddd9-fb5f-4843-b1d5-176d505acd57
@@ -409,7 +402,7 @@ Similarly, one may also choose Metropolis-Hastings:
 ```julia
 sample(cf_model, MH(), 2000; discard_initial = 500);
 ```
-However, HMC and NUTS are the go-to choices due to their better sampling efficiency. Check chapter 2 for a comparison between the samplers.
+However, HMC and NUTS are the go-to choices due to their better sampling efficiency. Check chapter 3 for a comparison between the samplers.
 """
 
 # ╔═╡ 9f119bba-fbd2-4c3a-93c2-22567c781e5f
@@ -418,7 +411,7 @@ md"""
 **Chain diagnostics:** We should always check the quality of the chain before proceeding to report the findings.
 
 
-In particular, we need to visually inspect the trace plot to spot any potential divergence. The following command shows the chain trace against the MCMC iterations. The chain seems to mix well (check chapter 2 for more details about visual inspection).
+In particular, we need to visually inspect the trace plot to spot any potential divergence. The following command shows the chain trace against the MCMC iterations. The chain seems to mix well (check chapter 3 for more details about visual inspection).
 
 """
 
@@ -430,7 +423,7 @@ md"""
 
 We can also check chain diagnostic statistics such as 
 * `rhat` ``\approx 0.99``; as a rule of thumb `rhat` should be smaller than 1.01
-* `ess` ``\approx 1920``; (essential sample size) signals efficiency of the sampler
+* `ess` ``\approx 1920``; (effective sample size) signals efficiency of the sampler
 
 Both statistics show the sampler has mixed well.
 """
@@ -470,7 +463,7 @@ md"""
 
 Recall the seven-scientist problem which was introduced in chapter 2.
 !!! question "Seven scientist problem"
-	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (i.e. to have small observation variance ``\sigma^2``, and some of them to turn in wildly inaccurate answers (i.e. to have enormous measurement error). What is the unknown signal ``\mu``?
+	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (i.e. to have small observation variance ``\sigma^2``), and some of them to turn in wildly inaccurate answers (i.e. to have enormous measurement error). What is the unknown signal ``\mu``?
 
 	The seven measurements are:
 
@@ -518,7 +511,7 @@ d_n &\sim \mathcal N(\mu, 1/\lambda_2), \;\; \text{for }n = 3, \ldots, 7.
 \end{align}
 ```
 
-Note that the first observations now share one observation precision while the rest 5 share another. The model can be translated to `Turing.jl` easily.
+Note that the first two observations now share one observation precision while the rest 5 share another. The model can be translated to `Turing.jl` easily.
 """
 
 # ╔═╡ 4043d410-e338-45cc-a528-5afc5a23aea1
@@ -545,7 +538,7 @@ end
 # ╔═╡ 0572a686-2a09-4c9e-9f33-51a390d5e66f
 md"""
 
-After specifying the model, the inference is very straightforward. The model is initialised with the observed data; the we infer the model with a `NUTS()` sampler.
+After specifying the model, the inference is very straightforward. The model is initialised with the observed data; then we infer the model with a `NUTS()` sampler.
 """
 
 # ╔═╡ 0096e848-46b0-4c85-8526-0302b03c4682
@@ -595,13 +588,13 @@ md"""
 Predictive checks are effective tools to evaluate whether the assumptions we make in the modelling stage are a good fit with the real data-generation process. The idea behind the checks is to generate simulated data using samples based on the prior or posterior distribution and compare them to the observed data. And the two checks are called **prior predictive check** and **posterior predictive check**. 
 
 The data simulation process is listed below:
-!!! information ""
+!!! info ""
 	Repeat the following many times:
 	
 	1. First draw one sample from the posterior (or the prior for prior predictive check): 
 	  
 	$$\tilde \theta \sim p(\theta|\mathcal D)$$
-	2. Second, conditioning on ``\tilde \theta``, simulates the pseudo observations: 
+	2. Second, conditioning on ``\tilde \theta``, simulate the pseudo observations: 
 	
 	$$\tilde{\mathcal D}\sim p(\mathcal D|\tilde{\theta})$$
 
@@ -612,7 +605,7 @@ Recall that when `Turing.jl` carries out the sampling procedure, all random vari
 
 To be more specific, to simulate data ``\mathcal D_{pred}`` based on a predictive distribution, one should carry out the following steps:
 1. create a data array with ``N`` `missing` elements, e.g. `D_missing = Vector{Union{Missing, Bool}}(undef, N)`
-2. initialise a `Turing` model with the missing data as an augment, e.g. `missing_model = turing_model(D_missing)`
+2. initialise a `Turing` model with the missing data as an argument, e.g. `missing_model = turing_model(D_missing)`
 3. use `predict(missing_model, chain)` to simulate predictive data, where `chain` should be MCMC samples from the posterior or prior depending on the check
 
 
@@ -646,7 +639,7 @@ begin
 end
 
 # ╔═╡ 5b01a0b7-affd-465d-b9f1-422d76ce6dca
-md"""Remember `cf_chain` is the posterior MCMC chain sampled earlier. The prediction method will return another chain object (a `VNChain`) of ``\mathcal D_{pred}``. For this case, it should contain 6000 simulated ``\mathcal D_{pred}`` (and each sample contains 10 tosses), since `cf_chain` were simulated with 3 parallel chains and each chain with 2000 iterations. 
+md"""Remember `cf_chain` is the posterior MCMC chain sampled earlier. The prediction method will return another chain object (a `VNChain`) of ``\mathcal D_{pred}``. For this case, it should contain 6000 simulated ``\mathcal D_{pred}`` (and each sample contains 10 tosses), since `cf_chain` was simulated with 3 parallel chains and each chain with 2000 iterations. 
 
 
 To summarise the simulated data, we sum each ``\mathcal D^{(r)}_{pred}`` to find the simulated ``\tilde{N}_h^{(r)}`` and use histogram to do visual check. 
@@ -670,7 +663,7 @@ Foldable("Julia code explanation.", md"`vec(sum.(post_pred_chain[@varname(data)]
 # ╔═╡ 11989831-8179-4978-adfa-480f9a962f5f
 md"""
 
-**Prior predictive check.** To carry out prior predictive check, one only needs to replace the posterior chain with a prior chain. To sample from the prior distribution, one can use command like `sample(model, Prior(), 5000)`. The rest is the same as posterior predictive check.
+**Prior predictive check.** To carry out prior predictive check, one only needs to replace the posterior chain with a prior chain. To sample from the prior distribution, one can use a command like `sample(model, Prior(), 5000)`. The rest is the same as posterior predictive check.
 
 """
 
@@ -715,13 +708,6 @@ md"""
 	```
 
 """
-
-# ╔═╡ 23b3faad-daf0-4573-b8e5-175748ccbea8
-md"[**↩ Home**](https://lf28.github.io/BayesianModelling/) 
-
-
-[**↪ Next Chapter**](./section5_regressions.html)
-"
 
 # ╔═╡ 9ac490e1-2b15-40f1-a07a-543ce9dd95be
 md"""
@@ -3599,7 +3585,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─68018998-17d7-11ed-2d5e-2b2d5f8b0301
 # ╟─ec23cd37-94df-489f-b892-24bffd755b50
 # ╟─a89d9509-7564-4b6e-bba6-0de1f3f7d64e
-# ╟─b879d404-343c-4de4-91e1-5dcf6031ad3f
 # ╟─82b6f501-bada-4bf3-a7a7-c325bc48e754
 # ╟─4b2fc478-b825-4758-b384-d7b7186b8e21
 # ╟─67d93f23-899b-4ddf-83f1-5d320c23f22f
@@ -3656,7 +3641,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─b21c5a1f-9ba4-40f3-b58a-d9f635d36dbf
 # ╟─dda506eb-db21-436b-ad9f-3b95450347c7
 # ╟─15b3cfae-dc5a-4f5a-ad3a-e3f152c88e7a
-# ╟─23b3faad-daf0-4573-b8e5-175748ccbea8
 # ╟─9ac490e1-2b15-40f1-a07a-543ce9dd95be
 # ╠═5202ef8d-dcd5-4882-a18e-b1d2d4769387
 # ╠═645b1343-6717-4920-a319-d9da7e14b29f
