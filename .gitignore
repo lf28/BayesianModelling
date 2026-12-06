@@ -1,0 +1,8 @@
+# Pluto writes these when it upgrades a notebook
+* backup *.jl
+
+# website build (site/build_site.jl)
+site/build/
+site/cache/
+site/_site/
+site/.pluto-env/
