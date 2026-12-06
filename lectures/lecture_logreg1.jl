@@ -42,9 +42,6 @@ end
 # ╔═╡ 18a77849-f40d-4eb6-aa5d-07f7d4ec007d
 using Images
 
-# ╔═╡ b741192c-d6b8-435f-b553-0aa5ebed984d
-using MCMCChains
-
 # ╔═╡ 0b01ac40-7054-4671-a370-483cce6b2231
 TableOfContents()
 
@@ -80,9 +77,10 @@ md"""
 # ╔═╡ 5338bdba-0004-436d-8a96-b7811fc39637
 md"""
 
-* input features: ``\mathbf{x} \in \mathbb{R}^m``
 
-* output label: ``y^{(i)} \in \{0,1\}``
+#### Output label: ``y^{(i)} \in \{0,1\}``
+
+* ##### input features: ``\mathbf{x} \in \mathbb{R}^m``
 
 
 """
@@ -103,10 +101,9 @@ md"""
 
 ## Logistic function
 
-Such an activation function is **logistic function** (also known as **sigmoid**)
 
 ```math
-\texttt{logistic}(x) \triangleq \sigma(x) = \frac{1}{1+e^{-x}}.
+\Large \texttt{logistic}(x) \triangleq \sigma(x) = \frac{1}{1+e^{-x}}.
 ``` 
 
 * we use ``\sigma`` as a shorthand notation for the logistic activation
@@ -124,40 +121,40 @@ end)
 """
 
 # ╔═╡ 0f225525-1a86-4fab-9a8f-3d6a3a5135f6
-md"""
+# md"""
 
-## Logistic regression function
+# ## Logistic regression function
 
 
 
-```math
-\sigma(h(x)) = \sigma(w_1 x+ w_0) = \frac{1}{1+e^{-w_1x -w_0}}
-```
-"""
-
-# ╔═╡ 3b33095d-b4be-4924-95ee-2b70ace93352
-@bind w₁_ Slider([(0.0:0.0001:1.0)...; (1.0:0.005:20)...], default=1.0)
+# ```math
+# \sigma(h(x)) = \sigma(w_1 x+ w_0) = \frac{1}{1+e^{-w_1x -w_0}}
+# ```
+# """
 
 # ╔═╡ 69f07beb-4110-4f7e-87cf-efd2fd5f88a8
-md"Slope: ``w_1`` = $(round(w₁_; digits=2))"
+# md"Slope: ``w_1`` = $(round(w₁_; digits=2))"
+
+# ╔═╡ 3b33095d-b4be-4924-95ee-2b70ace93352
+# @bind w₁_ Slider([(0.0:0.0001:1.0)...; (1.0:0.005:20)...], default=1.0)
 
 # ╔═╡ 5ed3dc0a-8a73-4024-9a8a-c333936329c3
-md"Intercept: ``w_0``"
+# md"Intercept: ``w_0``"
 
 # ╔═╡ 0685a343-9a21-4b1a-80bc-d41f6615f22c
-@bind w₀_ Slider(-10:0.5:10, default=0, show_value=true)
+# @bind w₀_ Slider(-10:0.5:10, default=0, show_value=true)
 
 # ╔═╡ adebb65b-200e-4f07-93f0-934c55a66dcc
-begin
-    k, b = w₁_, w₀_
-    gr()
+# begin
+#     k, b = w₁_, w₀_
+#     gr()
 
-    plot(-20:0.1:20, (x) -> k * x + b, ylim=[-0.2, 1.2], label=L"h(x) =%$(round(w₁_; digits=2)) x + %$(w₀_)", lw=2, l=:gray, ls=:dash, ylabel=L"\sigma(x) \triangleq P(y=1|x)")
+#     plot(-20:0.1:20, (x) -> k * x + b, ylim=[-0.2, 1.2], label=L"h(x) =%$(round(w₁_; digits=2)) x + %$(w₀_)", lw=2, l=:gray, ls=:dash, ylabel=L"\sigma(x) \triangleq P(y=1|x)")
 
-    plot!(-20:0.1:20, (x) -> logistic(x), xlabel=L"x", label=L"\sigma(x)", legend=:topleft, lw=2, size=(450, 300), c=1)
+#     plot!(-20:0.1:20, (x) -> logistic(x), xlabel=L"x", label=L"\sigma(x)", legend=:topleft, lw=2, size=(450, 300), c=1)
 
-    plot!(-20:0.1:20, (x) -> logistic(k * x + b), xlabel=L"x", label=L"\sigma(%$(round(w₁_; digits=2)) x + %$(w₀_))", legend=:topleft, lw=2, c=7, size=(450, 300))
-end
+#     plot!(-20:0.1:20, (x) -> logistic(k * x + b), xlabel=L"x", label=L"\sigma(%$(round(w₁_; digits=2)) x + %$(w₀_))", legend=:topleft, lw=2, c=7, size=(450, 300))
+# end
 
 # ╔═╡ a0474cb7-be98-449b-a5a7-ef8bac52fda6
 md"""
@@ -165,15 +162,15 @@ md"""
 ## Logistic regression function
 
 
-Now feed a hyperplane 
+
 
 ```math
-\mu(\mathbf{x}) = \mathbf{w}^\top \mathbf{x}
+\Large \mu(\mathbf{x}) = \mathbf{w}^\top \mathbf{x}
 ```
 
 
 ```math
-\texttt{logistic}(\mu(\mathbf{x})) = σ(\mathbf{w}^\top \mathbf{x}) = \frac{1}{1+e^{-\mathbf{w}^\top \mathbf{x}}}
+\Large\texttt{logistic}(\mu(\mathbf{x})) = σ(\mathbf{w}^\top \mathbf{x}) = \frac{1}{1+e^{-\mathbf{w}^\top \mathbf{x}}}
 ```
 """
 
@@ -198,13 +195,6 @@ md"""
 ## Logistic regression's prediction function
 
 
-The model 
-```math
-\large
-\sigma(\mathbf{x}) = \frac{1}{1+ e^{- \mathbf{w}^\top\mathbf{x}}}
-``` 
-
-can be represented as a **computational graph**
 
 """
 
@@ -222,7 +212,6 @@ md"""
 
 > $\large \begin{align}p(y^{(i)}|\mathbf{x}^{(i)}, \mathbf{w}, \sigma^2) &= \mathcal{N}(y^{(i)};  \mathbf{w}^\top \mathbf{x}^{(i)} , \sigma^2)\end{align}$
 
-* ``y^{(i)}`` now becomes a Gaussian random variable with mean $\mathbf{w}^\top \mathbf{x}^{(i)}$ and variance $\sigma^2$ 
 
 
 """
@@ -640,14 +629,14 @@ md"""
 The objective is (other fixed nodes are omitted)
 
 ```math
-p(y_{test} |\mathbf{x}_{test}, \mathbf{y}, \mathbf{X})
+\large p(y_{test} |\mathbf{x}_{test}, \mathbf{y}, \mathbf{X})
 ```
 
 Apply exact inference routinely:
 
 
 ```math
-\begin{align}
+\large\begin{align}
 p(y_{test} |\mathbf{x}_{test}, \mathbf{y}, \mathbf{X})
 &= \int  p(y_{test}|\mathbf{x}_{test}, \mathbf{w})  \underbrace{p(\mathbf{w}|\mathbf{y}, \mathbf{X})}_{\text{posterior!}} d\mathbf{w}
 \end{align}
@@ -1386,6 +1375,20 @@ p_freq_3
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
+[compat]
+Distributions = "~0.25.132"
+GLM = "~1.9.5"
+Images = "~0.26.2"
+LaTeXStrings = "~1.4.1"
+Latexify = "~0.16.12"
+LogExpFunctions = "~1.0.3"
+MLDatasets = "~0.7.21"
+Plots = "~1.41.7"
+PlutoTeachingTools = "~0.5.0"
+PlutoUI = "~0.7.83"
+StatsBase = "~0.34.13"
+StatsPlots = "~0.15.8"
+
 [deps]
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 GLM = "38e38edf-8417-5370-95a0-9cbb8c7f171a"
@@ -1394,7 +1397,6 @@ LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 Latexify = "23fbe1c1-3f47-55db-b15f-69d7ec21a316"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 LogExpFunctions = "2ab3a3ac-af41-5b50-aa03-7779005ae688"
-MCMCChains = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
 MLDatasets = "eb30cadb-4394-5ae3-aed4-317e484a6458"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 PlutoTeachingTools = "661c6b06-c737-4d37-b85c-46df65de6f69"
@@ -1402,30 +1404,15 @@ PlutoUI = "7f904dfe-b85e-4ff6-b463-dae2292396a8"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
-
-[compat]
-Distributions = "~0.25.132"
-GLM = "~1.9.5"
-Images = "~0.26.2"
-LaTeXStrings = "~1.4.1"
-Latexify = "~0.16.12"
-LogExpFunctions = "~1.0.3"
-MCMCChains = "~7.8.1"
-MLDatasets = "~0.7.21"
-Plots = "~1.41.7"
-PlutoTeachingTools = "~0.5.0"
-PlutoUI = "~0.7.83"
-StatsBase = "~0.34.13"
-StatsPlots = "~0.15.8"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.2"
+julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "4173d5d08fc7eceb3d818f4827db2d9303a82c65"
+project_hash = "71edb3ce81af04d9e32cfece7feea7e64a22cde4"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -1438,21 +1425,6 @@ weakdeps = ["ChainRulesCore", "Test"]
     [deps.AbstractFFTs.extensions]
     AbstractFFTsChainRulesCoreExt = "ChainRulesCore"
     AbstractFFTsTestExt = "Test"
-
-[[deps.AbstractMCMC]]
-deps = ["BangBang", "ConsoleProgressMonitor", "Dates", "Distributed", "LogDensityProblems", "Logging", "LoggingExtras", "ProgressLogging", "Random", "StatsBase", "TerminalLoggers", "UUIDs"]
-git-tree-sha1 = "fbdfe3aff511a3a655073e89ac063f1703a06e1b"
-registries = "General"
-uuid = "80f14c24-f653-4e6a-9b94-39d6b0f70001"
-version = "5.17.0"
-
-    [deps.AbstractMCMC.extensions]
-    AbstractMCMCOnlineStatsExt = "OnlineStats"
-    AbstractMCMCTensorBoardLoggerExt = "TensorBoardLogger"
-
-    [deps.AbstractMCMC.weakdeps]
-    OnlineStats = "a15396b6-48d5-5d58-9928-6d29437db91e"
-    TensorBoardLogger = "899adc3e-224a-11e9-021f-63837185c80f"
 
 [[deps.AbstractPlutoDingetjes]]
 git-tree-sha1 = "e71ee7b4aa06b045259a7d6101e1cb45ad140bce"
@@ -1509,12 +1481,6 @@ git-tree-sha1 = "9876e1e164b144ca45e9e3198d0b689cadfed9ff"
 registries = "General"
 uuid = "66dad0bd-aa9a-41b7-9441-69ab47430ed8"
 version = "1.1.3"
-
-[[deps.ArgCheck]]
-git-tree-sha1 = "f9e9a66c9b7be1ad7372bbd9b062d9230c30c5ce"
-registries = "General"
-uuid = "dce04be8-c92d-5529-be00-80e4d2c0e197"
-version = "2.5.0"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -1635,29 +1601,6 @@ git-tree-sha1 = "e9f53743fbe41a7e794d58f79d7a13699d9748fa"
 registries = "General"
 uuid = "ab4f0b2a-ad5b-11e8-123f-65d77653426b"
 version = "0.6.2"
-
-[[deps.BangBang]]
-deps = ["Accessors", "ConstructionBase", "InitialValues", "LinearAlgebra"]
-git-tree-sha1 = "cceb62468025be98d42a5dc581b163c20896b040"
-registries = "General"
-uuid = "198e06fe-97b7-11e9-32a5-e1d131e6ad66"
-version = "0.4.9"
-
-    [deps.BangBang.extensions]
-    BangBangChainRulesCoreExt = "ChainRulesCore"
-    BangBangDataFramesExt = "DataFrames"
-    BangBangStaticArraysExt = "StaticArrays"
-    BangBangStructArraysExt = "StructArrays"
-    BangBangTablesExt = "Tables"
-    BangBangTypedTablesExt = "TypedTables"
-
-    [deps.BangBang.weakdeps]
-    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
-    DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
-    StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
-    StructArrays = "09ab397b-f2b6-538f-b94a-2f83cf4a842a"
-    Tables = "bd369af6-aec1-5ad0-b16a-f7cc5008161c"
-    TypedTables = "9d95f2ec-7b3d-5a63-8d20-e2491e220bb9"
 
 [[deps.Base64]]
 uuid = "2a0f44e3-6c83-55bd-87e4-b1978d98bd5f"
@@ -1885,13 +1828,6 @@ git-tree-sha1 = "d5e5fa1f0d6ca517edbbcd734efa93c6639405b0"
 registries = "General"
 uuid = "f0e56b4a-5159-44fe-b623-3e5288b988bb"
 version = "2.7.1"
-
-[[deps.ConsoleProgressMonitor]]
-deps = ["Logging", "ProgressMeter"]
-git-tree-sha1 = "3ab7b2136722890b9af903859afcf457fa3059e8"
-registries = "General"
-uuid = "88cd18e8-d9cc-4ea6-8889-5259c0d15c8b"
-version = "0.1.2"
 
 [[deps.ConstructionBase]]
 git-tree-sha1 = "b4b092499347b18a015186eae3042f72267106cb"
@@ -2533,12 +2469,6 @@ registries = "General"
 uuid = "d25df0c9-e2be-5dd7-82c8-3ad0b3e990b9"
 version = "0.1.5"
 
-[[deps.InitialValues]]
-git-tree-sha1 = "4da0f88e9a39111c2fa3add390ab15f3a44f3ca3"
-registries = "General"
-uuid = "22cec73e-a1b8-11e9-2c92-598750a2cf9c"
-version = "0.3.1"
-
 [[deps.InlineStrings]]
 git-tree-sha1 = "06b65886c7577a3784d616e29f1302c2e36e389d"
 registries = "General"
@@ -2829,13 +2759,6 @@ registries = "General"
 uuid = "8cdb02fc-e678-4876-92c5-9defec4f444e"
 version = "0.3.1"
 
-[[deps.LeftChildRightSiblingTrees]]
-deps = ["AbstractTrees"]
-git-tree-sha1 = "d4816abce26971e3237b46a47b99991f306e4832"
-registries = "General"
-uuid = "1d6d02ad-be62-4b6b-8a6d-2f90e265016e"
-version = "0.3.0"
-
 [[deps.LibCURL]]
 deps = ["LibCURL_jll", "MozillaCACerts_jll"]
 uuid = "b27032c2-a3e7-50c8-80cd-2d36dbcbfd21"
@@ -2919,13 +2842,6 @@ registries = "General"
 uuid = "d3a379c0-f9a3-5b72-a4c0-6bf4d2e8af0f"
 version = "2.19.1+0"
 
-[[deps.LogDensityProblems]]
-deps = ["ArgCheck", "DocStringExtensions", "Random"]
-git-tree-sha1 = "d9625f27ded4ad726ceca7819394a4cc77ed25b3"
-registries = "General"
-uuid = "6fdf6af0-433a-55f7-b3ed-c6c6e0b8df7c"
-version = "2.2.0"
-
 [[deps.LogExpFunctions]]
 deps = ["DocStringExtensions", "IrrationalConstants", "LinearAlgebra"]
 git-tree-sha1 = "28d620bcdb37a3fb02de9f521928ee453690f414"
@@ -2979,25 +2895,6 @@ registries = "General"
 uuid = "23992714-dd62-5051-b70f-ba57cb901cac"
 version = "0.11.5"
 
-[[deps.MCMCChains]]
-deps = ["AbstractMCMC", "AxisArrays", "DataAPI", "Dates", "Distributions", "IteratorInterfaceExtensions", "KernelDensity", "LinearAlgebra", "MCMCDiagnosticTools", "MLJModelInterface", "NaturalSort", "OrderedCollections", "PrettyTables", "Random", "RecipesBase", "Statistics", "StatsBase", "StatsFuns", "TableTraits", "Tables"]
-git-tree-sha1 = "72a2ab7fdfd25a789da2d2d1448f99e6728aaa9a"
-registries = "General"
-uuid = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
-version = "7.8.1"
-weakdeps = ["CSV", "JSON"]
-
-    [deps.MCMCChains.extensions]
-    MCMCChainsCSVExt = "CSV"
-    MCMCChainsJSONExt = "JSON"
-
-[[deps.MCMCDiagnosticTools]]
-deps = ["AbstractFFTs", "DataAPI", "DataStructures", "Distributions", "LinearAlgebra", "MLJModelInterface", "Random", "SpecialFunctions", "Statistics", "StatsBase", "StatsFuns", "Tables"]
-git-tree-sha1 = "345bedeaf7d650f673fefa042dd8384c63de6c68"
-registries = "General"
-uuid = "be115224-59cd-429b-ad48-344e309966f0"
-version = "0.3.19"
-
 [[deps.MIMEs]]
 git-tree-sha1 = "c64d943587f7187e751162b3b84445bbbd79f691"
 registries = "General"
@@ -3030,13 +2927,6 @@ git-tree-sha1 = "1d1e9cd3a514beedf9cde753b098b2b0d385b598"
 registries = "General"
 uuid = "eb30cadb-4394-5ae3-aed4-317e484a6458"
 version = "0.7.21"
-
-[[deps.MLJModelInterface]]
-deps = ["InteractiveUtils", "REPL", "Random", "ScientificTypesBase", "StatisticalTraits"]
-git-tree-sha1 = "c275fae2e693206b4527dd9d2382aa15359ef3ed"
-registries = "General"
-uuid = "e80e1ace-859a-464e-9ed9-23947d8ae3ea"
-version = "1.12.1"
 
 [[deps.MLUtils]]
 deps = ["ChainRulesCore", "CodeTracking", "Compat", "DataAPI", "DelimitedFiles", "Distributed", "InteractiveUtils", "MLCore", "Mmap", "NNlib", "Random", "ShowCases", "SimpleTraits", "Statistics", "StatsBase", "Tables"]
@@ -3150,7 +3040,7 @@ version = "0.3.4"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.8.13"
+version = "2026.11.5"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
@@ -3211,12 +3101,6 @@ registries = "General"
 uuid = "77ba4419-2d1f-58cd-9bb1-8ffee604a2e3"
 version = "1.1.4"
 
-[[deps.NaturalSort]]
-git-tree-sha1 = "eda490d06b9f7c00752ee81cfa451efe55521e21"
-registries = "General"
-uuid = "c020b1a1-e9b0-503a-9c33-f039bfc54a85"
-version = "1.0.0"
-
 [[deps.NearestNeighbors]]
 deps = ["AbstractTrees", "Distances", "StaticArrays"]
 git-tree-sha1 = "576eb4656529c12e77a46b17c23103dfba9fa570"
@@ -3261,7 +3145,7 @@ version = "1.3.6+0"
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenEXR]]
 deps = ["Colors", "FileIO", "OpenEXR_jll"]
@@ -3338,7 +3222,7 @@ version = "1.8.2"
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "efcefdf7-47ab-520b-bdef-62a2eaa19f15"
-version = "10.46.0+0"
+version = "10.47.0+0"
 
 [[deps.PDMats]]
 deps = ["LinearAlgebra", "SparseArrays", "SuiteSparse"]
@@ -3556,13 +3440,6 @@ version = "0.5.7"
 deps = ["Unicode"]
 uuid = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 version = "1.11.0"
-
-[[deps.ProgressLogging]]
-deps = ["Logging", "SHA", "UUIDs"]
-git-tree-sha1 = "f0803bc1171e455a04124affa9c21bba5ac4db32"
-registries = "General"
-uuid = "33c8b6b6-d38a-422a-b730-caa89a2f386c"
-version = "0.1.6"
 
 [[deps.ProgressMeter]]
 deps = ["Distributed", "Printf"]
@@ -3793,13 +3670,6 @@ registries = "General"
 uuid = "431bcebd-1456-4ced-9d72-93c2757fff0b"
 version = "1.3.0"
 
-[[deps.ScientificTypesBase]]
-deps = ["InteractiveUtils"]
-git-tree-sha1 = "e785eaa35a0f5518a388f9010e66fda64ea95ede"
-registries = "General"
-uuid = "30f210dd-8aff-4c5f-94ba-8e64358c1161"
-version = "3.1.0"
-
 [[deps.ScopedValues]]
 deps = ["HashArrayMappedTries", "Logging"]
 git-tree-sha1 = "67a144433c4ce877ee6d1ada69a124d6b1ecf7be"
@@ -3953,13 +3823,6 @@ git-tree-sha1 = "6ab403037779dae8c514bad259f32a447262455a"
 registries = "General"
 uuid = "1e83bf80-4336-4d27-bf5d-d5a4f845583c"
 version = "1.4.4"
-
-[[deps.StatisticalTraits]]
-deps = ["ScientificTypesBase"]
-git-tree-sha1 = "d3ddfea0085bf97e01fbe8dadf83df7d60a0aa43"
-registries = "General"
-uuid = "64bff920-2084-43da-a3e6-9bb72801c0c9"
-version = "3.6.0"
 
 [[deps.Statistics]]
 deps = ["LinearAlgebra"]
@@ -4123,13 +3986,6 @@ git-tree-sha1 = "1feb45f88d133a655e001435632f019a9a1bcdb6"
 registries = "General"
 uuid = "62fd8b95-f654-4bbd-a8a5-9c27f68ccd50"
 version = "0.1.1"
-
-[[deps.TerminalLoggers]]
-deps = ["LeftChildRightSiblingTrees", "Logging", "Markdown", "Printf", "ProgressLogging", "UUIDs"]
-git-tree-sha1 = "81c9b4137edfe56a56efcdcb35d721b2ce3e2416"
-registries = "General"
-uuid = "5d786b92-1e48-4d6f-9151-6b4477ca9bed"
-version = "0.1.8"
 
 [[deps.Test]]
 deps = ["InteractiveUtils", "Logging", "Random", "Serialization"]
@@ -4725,7 +4581,7 @@ version = "2023.1.0+0"
 [[deps.p7zip_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
-version = "17.8.3+0"
+version = "17.8.5+0"
 
 [[deps.s2n_tls_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -4879,7 +4735,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═f054c1ba-651c-450b-b2e8-2d0f0efb18a7
 # ╠═46f1fbb9-59f4-4521-b4f2-9f4584abe1bf
 # ╟─effd0f06-ddfb-478b-b04e-e0fb8b72cead
-# ╠═b741192c-d6b8-435f-b553-0aa5ebed984d
 # ╠═2910d53f-dacb-4868-8b80-11f9365b1597
 # ╟─a36b3e58-f705-4bc4-b9a5-2b6e8dfd0f89
 # ╠═a452c99a-08b5-4334-8a3d-3ab1403e9e32

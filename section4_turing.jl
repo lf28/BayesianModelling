@@ -50,7 +50,7 @@ So far, we have implemented all of the Bayesian models and their inference algor
 
 Fortunately, with the help of probabilistic programming languages (PPL), such as `Turing.jl` or `Stan`, one can do Bayesian inferences easily without worrying too much about the technical details. A PPL is a programming language to specify and infer general-purpose probabilistic models. They provide a high-level and intuitive-to-use way of specifying Bayesian models. Moreover, a PPL unifies the modelling and computation blocks. Bayesian computations, such as MCMC, can be (almost) carried out automatically once a model is specified. 
 
-In this chapter, we are going to learn how to use `Turing.jl`, a popular PPL implemented in Julia, to run Bayesian inferences. `Turing.jl` is very easy to use. The user writes Turing models in the same way as they would write on their paper, which makes it intuitive to use. Together with other helper packages, such as `MCMCChains.jl` (for MCMC chain summary) and `Plots.jl` (for visualisation), the packages provide an ecosystem to do full Bayesian inference.
+In this chapter, we are going to learn how to use `Turing.jl`, a popular PPL implemented in Julia, to run Bayesian inferences. `Turing.jl` is very easy to use. The user writes Turing models in the same way as they would write on their paper, which makes it intuitive to use. Together with other helper packages, such as `FlexiChains.jl` (for MCMC chain summary) and `Plots.jl` (for visualisation), the packages provide an ecosystem to do full Bayesian inference.
 
 """
 
@@ -195,7 +195,7 @@ Instead of writing one's own MCMC algorithms, `Turing.jl` provides an easy-to-us
 chain = sample(model, mcmc_algorithm, mc; 
 			discard_initial = 100, 
 			thinning=10, 
-			chain_type=Chains
+			chain_type=VNChain
 		)
 
 ```
@@ -208,7 +208,7 @@ The first three compulsory arguments are
 The optional arguments (by Julia's convention optional arguments are specified after `;`) are
 * `discard_initial`: discard the specified number of samples as burn-in
 * `thinning`: thin the chain to reduce temporal correlations between MCMC iterations
-* `chain_type`: return the sample as an object of `Chains` of `MCMCChains.jl`;
+* `chain_type`: the type of the returned chain; the default is `VNChain` of `FlexiChains.jl`;
 
 """
 
@@ -562,7 +562,7 @@ end;
 
 # ╔═╡ cea1df62-2e5a-4cac-a30b-3506ecb9b879
 md"""
-We can summarise the posterior by using `describe(.)` and `plot(.)`. By checking `rhat` and `ess` and also visual inspection, the chain seems to have mixed well. 
+We can summarise the posterior by using `summarystats(.)` and `plot(.)`. By checking `rhat` and `ess` and also visual inspection, the chain seems to have mixed well. 
 
 The MCMC's summary statistics also tell us a 95% credible range for ``\mu`` is between 8.59 and 10.45.
 
@@ -638,12 +638,12 @@ begin
 	# D_missing_coin_flipping is an array of 10 missing elements
 	D_missing_coin_flipping = Vector{Union{Missing, Bool}}(undef, 10)
 	cf_pred_model = coin_flipping(D_missing_coin_flipping)
-	# D_pred as an MCMCChain object. 
-	post_pred_chain = predict(cf_pred_model, cf_chain) |> Turing.summarystats
+	# D_pred as a chain object (a VNChain of FlexiChains.jl)
+	post_pred_chain = predict(cf_pred_model, cf_chain)
 end
 
 # ╔═╡ 5b01a0b7-affd-465d-b9f1-422d76ce6dca
-md"""Remember `cf_chain` is the posterior MCMC chain sampled earlier. The prediction method will return another `MCMCChain` object of ``\mathcal D_{pred}``. For this case, it should contain 6000 simulated ``\mathcal D_{pred}`` (and each sample contains 10 tosses), since `cf_chain` were simulated with 3 parallel chains and each chain with 2000 iterations. 
+md"""Remember `cf_chain` is the posterior MCMC chain sampled earlier. The prediction method will return another chain object (a `VNChain`) of ``\mathcal D_{pred}``. For this case, it should contain 6000 simulated ``\mathcal D_{pred}`` (and each sample contains 10 tosses), since `cf_chain` were simulated with 3 parallel chains and each chain with 2000 iterations. 
 
 
 To summarise the simulated data, we sum each ``\mathcal D^{(r)}_{pred}`` to find the simulated ``\tilde{N}_h^{(r)}`` and use histogram to do visual check. 
@@ -653,15 +653,15 @@ To summarise the simulated data, we sum each ``\mathcal D^{(r)}_{pred}`` to find
 
 # ╔═╡ 846d2693-b644-4cd7-af2a-5ce6b843cb7d
 let
-	histogram(sum(Array(post_pred_chain), dims=2)[:], normed=true, xticks = 0:10, label="Posterior predictive on "*L"N_h", legend=:outerbottom, xlabel="number of heads "*L"N_h", title="Posterior predictive check with "*L"a_0=b_0=1")
+	histogram(vec(sum.(post_pred_chain[@varname(data)])), normed=true, xticks = 0:10, label="Posterior predictive on "*L"N_h", legend=:outerbottom, xlabel="number of heads "*L"N_h", title="Posterior predictive check with "*L"a_0=b_0=1")
 	vline!([7], lw=4, lc=2, label="Observed "*L"N_h")
 end
 
 # ╔═╡ e896351f-ae21-48ae-a0a2-e53e9b54cd9a
-Foldable("Julia code explanation.", md"`sum(Array(post_pred_chain), dims=2)[:]` 
-* `Array(post_pred_chain)` casts an `MCMCChain` object to `Array` object so it can be processed later 
-* `sum(., dims=2)` sums the first argument (a matrix here) by rows and return a row array
-* `[:]` reduces a row array to a column vector
+Foldable("Julia code explanation.", md"`vec(sum.(post_pred_chain[@varname(data)]))` 
+* `post_pred_chain[@varname(data)]` extracts the simulated data from the chain: a matrix (iterations × chains) whose elements are the simulated ``\mathcal D_{pred}`` (each a vector of 10 tosses)
+* `sum.(.)` sums each simulated ``\mathcal D_{pred}`` (the dot broadcasts `sum` over the matrix)
+* `vec(.)` reduces the matrix to a column vector
 ")
 
 # ╔═╡ 11989831-8179-4978-adfa-480f9a962f5f
@@ -679,7 +679,7 @@ begin
 	# simulate data based on the prior chain
 	prior_pred_chain = predict(cf_pred_model, coinflip_prior_chain)
 	# lastly, summarise and visualise the data
-	histogram(sum(Array(prior_pred_chain), dims=2)[:], bins = 20, xticks=0:10, normed=true, label="Prior predictive on Nh", legend=:outerbottom, xlabel="number of heads "*L"N_h", title="Prior predictive check with "*L"a_0=b_0=1")
+	histogram(vec(sum.(prior_pred_chain[@varname(data)])), bins = 20, xticks=0:10, normed=true, label="Prior predictive on Nh", legend=:outerbottom, xlabel="number of heads "*L"N_h", title="Prior predictive check with "*L"a_0=b_0=1")
 	vline!([7], lw=4, lc=2, label="Observed Nh")
 end
 
@@ -702,11 +702,11 @@ md"""
 	```
 	Plot KDEs of the observed and simulated.
 	```julia
-		D_pred = Array(D_pred_seven_sci)
+		D_pred = vec(D_pred_seven_sci[@varname(data)])
 		R = 30
 		plt = density(scientist_data, label="Observed", lw=2, xlim=[-32,30], ylim=[0, 0.25], xlabel=L"d", ylabel="density", title="Posterior predictive check on the correct model")
 		for i in 1: R
-			density!(D_pred[i, :], label="", lw=0.4)
+			density!(D_pred[i], label="", lw=0.4)
 		end
 		plt
 	```

@@ -66,7 +66,7 @@ md"""
 $$\Large p(y|\mathcal{D})\;\;\;\# \text{Bayesian posterior prediction}$$
 
 
-* #### Predictive checks 
+* #### Predictive check*
 
   * prior predictive check
   * posterior predictive check

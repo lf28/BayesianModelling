@@ -13,7 +13,8 @@ begin
     using LinearAlgebra
 	using Distributions
 	using ForwardDiff
-	using MCMCChains
+	using FlexiChains
+	using FlexiChains: Parameter
     using DataFrames
 	using Random
 	using LaTeXStrings
@@ -602,16 +603,16 @@ To avoid the difficulty of setting good proposal distributions, more advanced va
 
 # ╔═╡ 85cad369-df16-4f06-96ae-de5f9c5bb6cd
 md"""
-## Digress: Julia's `MCMCChains.jl`
+## Digress: Julia's `FlexiChains.jl`
 
 """
 
 # ╔═╡ 0cda2d90-a2fa-41ab-a655-c7e4550e4eb1
 md"""
 
-Julia has a wide range of packages to analyse MCMC chains. In particular, `MCMCChains.jl` package provides us tools to visualise and summarise MCMC chains. 
+Julia has a wide range of packages to analyse MCMC chains. In particular, `FlexiChains.jl` package (which also provides the chain type returned by `Turing.jl`) provides us tools to visualise and summarise MCMC chains. 
 
-We can construct `Chains` object using `MCMCChains.jl` by passing a matrix of raw chain values along with optional parameter names:
+We can construct a chain object using `FlexiChains.jl` by passing an array of raw chain values along with the parameter names:
 """
 
 # ╔═╡ bdf1a4ca-a9ef-449d-82a3-07dd9db1f1ba
@@ -627,13 +628,14 @@ mh_samples_parallel[1:3, :, :]
 
 # ╔═╡ 3d7c71ce-6532-4cd8-a4a3-5ef2ded70caa
 md"""
-Create a `Chains` object by passing the raw sample matrix and names of the parameters (optional)
+Create a chain object by passing the raw sample array and names of the parameters
 
 ```julia
-# use MCMCChains.jl to create a Chains object 
+# use FlexiChains.jl to create a chain object (a SymChain: parameters are named by Symbols)
 # the first 2000 samples are discarded as burn-in
 # Note that to apply thinning=2, one can use ``mh_samples_parallel[2001:2:end, :, :]``
-chain_mh = Chains(mh_samples_parallel[2001:end, :, :], [:θ₁, :θ₂])
+# FlexiChains expects an iterations × chains × parameters array, hence the permutedims
+chain_mh = SymChain(permutedims(mh_samples_parallel[2001:end, :, :], (1, 3, 2)), (Parameter(:θ₁), Parameter(:θ₂)))
 ```
 
 """
@@ -642,8 +644,8 @@ chain_mh = Chains(mh_samples_parallel[2001:end, :, :], [:θ₁, :θ₂])
 md"""
 
 ### Visualisations
-One can visualise `Chains` objects by  
-* `traceplot(chain_mh)`: plots the chain samples at each iteration of the Markov Chain, i.e. time series plot
+One can visualise chain objects by  
+* `FlexiChains.Plots.traceplot(chain_mh)`: plots the chain samples at each iteration of the Markov Chain, i.e. time series plot
 * `density(chain_mh)`: plots kernel density estimations fit on the samples
 * or `plot(chain_mh)`: plots both trace and density plots
 
@@ -663,14 +665,14 @@ It can be seen visually that all four chains converge to roughly the same equili
 md"""
 Other visualisation methods include
 
-* `meanplot(c::Chains)`: running average of the chain
-* `histogram(c::Chains)`: construct histogram of the chain
-* `autocorplot(c::Chains)`: auto correlations of the chain
-* `corner(c::Chains)`: make a scatter plot of the chains; a tool to view correlations between dimensions of the samples
+* `FlexiChains.Plots.meanplot(c)`: running average of the chain
+* `histogram(c)`: construct histogram of the chain
+* `FlexiChains.Plots.autocorplot(c)`: auto correlations of the chain
+* `cornerplot(c)`: make a scatter plot of the chains; a tool to view correlations between dimensions of the samples
 """
 
 # ╔═╡ 2c06c3f1-11e6-4191-b505-080342a9b787
-md"For example, the following plot uses `corner()` to show a scatter plot of the chain."
+md"For example, the following plot uses `cornerplot()` to show a scatter plot of the chain."
 
 # ╔═╡ 17a4d60b-7181-4268-866c-ddbde37dc349
 md"""
@@ -679,15 +681,14 @@ md"""
 
 # ╔═╡ 45eb8c7b-5f17-43ac-b412-0f3ced44a018
 md"""
-`MCMCChains.jl` also provides easy-to-use interfaces to tabulate important statistics of MCMC chains instances
-* `summarystats`: aggregates statistics such as mean, standard deviations, and essential sample size etc 
-* `describe`: apart from above, it shows 2.5% to 97.5% percentile of the samples
+`FlexiChains.jl` also provides easy-to-use interfaces to tabulate important statistics of MCMC chains instances
+* `summarystats`: aggregates statistics such as mean, standard deviations, essential sample size, and the 5%, 50% and 95% percentiles etc 
+* `quantile`: other percentiles of the samples, *e.g.* `quantile(chain_mh, [0.025, 0.975])`
 
 
 ```julia
 # summary of the chain
 summarystats(chain_mh)
-describe(chain_mh)
 ```
 
 
@@ -1042,7 +1043,7 @@ It can be observed that HMC performs significantly better than the original MH s
 * yet it explores the landscape better (and it does not suffer the usual drawback of the high acceptance rate of the MH sampler); 
 #### Chain inspection
 
-We can use `Julia`'s `MCMCChains.jl` to carry out standard chain diagnosis. 
+We can use `Julia`'s `FlexiChains.jl` to carry out standard chain diagnosis. 
 
 **`traceplot` visualisation**
 
@@ -1302,23 +1303,30 @@ end
 # ╔═╡ a022c310-cc66-4377-b168-8dcef141afa6
 mh_samples_parallel[1:3, :,:]
 
+# ╔═╡ a3715431-2b8b-4ef1-b601-45ed92bc3bb2
+begin
+	# wrap raw samples (iterations × parameters × chains, as our samplers return them) in a chain object
+	to_chain(samples::AbstractArray{<:Real, 3}, names) = SymChain(permutedims(samples, (1, 3, 2)), Tuple(Parameter.(names)))
+	to_chain(samples::AbstractMatrix, names) = to_chain(reshape(samples, size(samples, 1), size(samples, 2), 1), names)
+end
+
 # ╔═╡ 52b29fcc-c534-4bba-866a-e7622c5a5e11
 begin
-	chain_mh = Chains(mh_samples_parallel[2001:end, :, :], [L"θ_1", L"θ_2"])
+	chain_mh = to_chain(mh_samples_parallel[2001:end, :, :], [:θ₁, :θ₂])
 	plot(chain_mh)
 end
 
 # ╔═╡ cca21050-aa12-4bb7-bcb1-918d94aa0bec
 begin
-	# for cleaner visualisation, plot with 1000 samples
-	corner(sample(chain_mh,1000), size=(400,400))
+	# for cleaner visualisation, plot with 1000 samples (every 8th iteration of the 4 chains)
+	cornerplot(chain_mh[iter=1:8:2000], size=(400,400))
 end
 
 # ╔═╡ be3c585b-425b-4995-b2bc-ae7bb33d6bad
 summarystats(chain_mh)
 
 # ╔═╡ 2d7ac989-25c9-4023-ba75-5cad9b43f44a
-describe(chain_mh)
+summarystats(chain_mh) |> DataFrame
 
 # ╔═╡ 3157973e-f1a1-4ac3-88c7-9c073dfc849c
 summarystats(chain_mh)
@@ -1339,9 +1347,9 @@ begin
 
 		mh_samples_ideal[:, :, t] = metropolis_hastings(target_p, mc_iters; Σ = Σ, x0=x0s[t])[1]'
 	end
-	chain_too_small = Chains(mh_samples_too_small[2001:end, :, :], [:θ₁, :θ₂])
-	chain_too_big = Chains(mh_samples_too_big[2001:end, :, :], [:θ₁, :θ₂])
-	chain_ideal = Chains(mh_samples_ideal[2001:end, :, :], [:θ₁, :θ₂])
+	chain_too_small = to_chain(mh_samples_too_small[2001:end, :, :], [:θ₁, :θ₂])
+	chain_too_big = to_chain(mh_samples_too_big[2001:end, :, :], [:θ₁, :θ₂])
+	chain_ideal = to_chain(mh_samples_ideal[2001:end, :, :], [:θ₁, :θ₂])
 end;
 
 # ╔═╡ 7d4706f8-6938-4241-8bbb-f1779119422c
@@ -1352,27 +1360,27 @@ summarystats(chain_too_big)
 
 # ╔═╡ 09244ee2-a153-4fc5-bd64-ee752c132743
 begin
-plot(1:1000, Array(chain_too_small[1:1000,1:1, 1:1]), title="A bad chain; proposal variance " * L"\sigma^2_q = 0.005", label="", color=1, xlabel="Iteration", ylabel="Sample value", size=(600,300))
+plot(1:1000, chain_too_small[:θ₁][1:1000, 1], title="A bad chain; proposal variance " * L"\sigma^2_q = 0.005", label="", color=1, xlabel="Iteration", ylabel="Sample value", size=(600,300))
 vspan!([0,1000], color = :green, alpha = 0.2, labels = "");
-plot!(1001:2000, Array(chain_too_small[1001:end, 1:1, 1:1]),  label="", color=1)
+plot!(1001:2000, chain_too_small[:θ₁][1001:end, 1],  label="", color=1)
 vspan!([1001,2000], color = :red, alpha = 0.2, labels = "");
 end
 
 # ╔═╡ ae1ae203-95f0-4d49-ba9f-14c334af087b
-plot(Array(chain_too_big[:,1:1, 1:1]), title="A bad chain; proposal variance "*L"\sigma^2_q = 20", xlabel="Iteration", ylabel="Sample value", label="", size=(600,300))
+plot(chain_too_big[:θ₁][:, 1], title="A bad chain; proposal variance "*L"\sigma^2_q = 20", xlabel="Iteration", ylabel="Sample value", label="", size=(600,300))
 
 # ╔═╡ 96cecfcf-75ac-4327-90e1-ec1ac5b3f39c
 let
 	ess = zeros(4)
-	ess[1] = MCMCChains.ess_rhat(chain_too_small[:,1:1,1:1])[:,:ess]
-	ess[2] = MCMCChains.ess_rhat(chain_too_big[:,1:1,1:1])[:,:ess]
-	ess[3] = MCMCChains.ess_rhat(chain_mh[:,1:1,1:1])[:,:ess]
-	ess[4] = MCMCChains.ess_rhat(chain_ideal[:,1:1,1:1])[:,:ess]
+	ess[1] = FlexiChains.ess(chain_too_small[:θ₁][:, 1])
+	ess[2] = FlexiChains.ess(chain_too_big[:θ₁][:, 1])
+	ess[3] = FlexiChains.ess(chain_mh[:θ₁][:, 1])
+	ess[4] = FlexiChains.ess(chain_ideal[:θ₁][:, 1])
 	ess= round.(ess; digits=1)
-	p1 = plot(chain_too_small[:, 1, 1], title="ess=$(ess[1])", label="")
-	p2 = plot(chain_too_big[:,1,1], title="ess=$(ess[2])", label="")
-	p3 = plot(chain_mh[:,1,1], title="ess=$(ess[3])", label="")
-	p4 = plot(chain_ideal[1:end, 1, 1], title="ess=$(ess[4])", label="")
+	p1 = plot(chain_too_small[:θ₁][:, 1], title="ess=$(ess[1])", label="")
+	p2 = plot(chain_too_big[:θ₁][:, 1], title="ess=$(ess[2])", label="")
+	p3 = plot(chain_mh[:θ₁][:, 1], title="ess=$(ess[3])", label="")
+	p4 = plot(chain_ideal[:θ₁][:, 1], title="ess=$(ess[4])", label="")
 	Plots.plot(p1, p2, p3, p4)
 end
 
@@ -1452,7 +1460,7 @@ This only works for a bivariate Gaussian target distribution; it is not a genera
 ### Examples
 gibbs\\_xs = gibbs\\_sampling(4000)
 
-chain\\_gibbs = Chains(gibbs_xs')
+chain\\_gibbs = to\\_chain(gibbs_xs', [:θ₁, :θ₂])
 """
 function gibbs_sampling(mc=500; μ= zeros(2), ρ=0.9, σ₁² = 1.0, σ₂²=1.0, x0=zeros(2))
 	samples = zeros(2, mc)
@@ -1506,7 +1514,7 @@ end
 
 # ╔═╡ 77fe324c-bb47-4aed-9d10-27add827239d
 begin
-	gibbs_chain = Chains(samples_gibbs[:, 2001:end]', [:θ₁, :θ₂])
+	gibbs_chain = to_chain(samples_gibbs[:, 2001:end]', [:θ₁, :θ₂])
 	summarystats(gibbs_chain)
 end
 
@@ -1607,20 +1615,20 @@ end
 begin
 	Random.seed!(100)
 	spl_mh_mix, _, _, _ = metropolis_hastings(ℓ, 4000; Σ = 0.1 * Matrix(I, 2, 2))
-	chain_mh_mix = Chains(spl_mh_mix[:, 2001:end]', [L"θ_1", L"θ_2"])
+	chain_mh_mix = to_chain(spl_mh_mix[:, 2001:end]', [:θ₁, :θ₂])
 	spl_hmc_mix, _, _, _ = hmc_sampling(ℓ, ∇ℓ, 4000, [0, 0]; ϵ=0.1, Τrange =[10,50])
-	chain_hmc_mix = Chains(spl_hmc_mix[:, 2001:end]', [L"θ_1", L"θ_2"])
+	chain_hmc_mix = to_chain(spl_hmc_mix[:, 2001:end]', [:θ₁, :θ₂])
 end;
 
 # ╔═╡ d6805966-deee-4db1-b9c4-66820e05ef91
-traceplot(chain_mh_mix)
+FlexiChains.Plots.traceplot(chain_mh_mix)
 
 # ╔═╡ 160f5345-a517-4b52-972c-bafdf4972835
-traceplot(chain_hmc_mix)
+FlexiChains.Plots.traceplot(chain_hmc_mix)
 
 # ╔═╡ ad463d15-aa9b-4c43-8732-d23a7a920f5f
 begin
-	ess_stats = [mean(summarystats(chain_mh_mix)[:, :ess_tail]), mean(summarystats(chain_hmc_mix)[:, :ess_tail])]
+	ess_stats = [mean(Array(ess(chain_mh_mix; kind=:tail))), mean(Array(ess(chain_hmc_mix; kind=:tail)))]
 	efficienty_stats = ess_stats/2000
 	df = DataFrame(methods = ["MH", "HMC"], ess=ess_stats, efficiency=efficienty_stats)
 end
@@ -1897,41 +1905,58 @@ md"---"
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
+[compat]
+DataFrames = "~1.8.2"
+Distributions = "~0.25.132"
+FlexiChains = "~0.6.45"
+ForwardDiff = "~1.4.6"
+HypertextLiteral = "~1.0.0"
+LaTeXStrings = "~1.4.1"
+Plots = "~1.41.7"
+PlutoTeachingTools = "~0.5.0"
+PlutoUI = "~0.7.83"
+StatsPlots = "~0.15.8"
+
 [deps]
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+FlexiChains = "4a37a8b9-6e57-4b92-8664-298d46e639f7"
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
 HypertextLiteral = "ac1192a8-f4b3-4bfe-ba22-af5b92cd3ab2"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
-MCMCChains = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 PlutoTeachingTools = "661c6b06-c737-4d37-b85c-46df65de6f69"
 PlutoUI = "7f904dfe-b85e-4ff6-b463-dae2292396a8"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
-
-[compat]
-DataFrames = "~1.8.2"
-Distributions = "~0.25.132"
-ForwardDiff = "~1.4.6"
-HypertextLiteral = "~1.0.0"
-LaTeXStrings = "~1.4.1"
-MCMCChains = "~7.8.1"
-Plots = "~1.41.7"
-PlutoTeachingTools = "~0.5.0"
-PlutoUI = "~0.7.83"
-StatsPlots = "~0.15.8"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.2"
+julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "8c2d407ea66329ea8a4517cd6f49ef9fa50b8f83"
+project_hash = "0b2f73d34d93f57788807477b42c29c74c7084da"
+
+[[deps.ADTypes]]
+deps = ["PrecompileTools"]
+git-tree-sha1 = "629de23e1c16911b439dabd2303c08af9575b226"
+registries = "General"
+uuid = "47edcb42-4c32-4615-8424-f2b9edc5f35b"
+version = "1.24.0"
+
+    [deps.ADTypes.extensions]
+    ADTypesChainRulesCoreExt = "ChainRulesCore"
+    ADTypesConstructionBaseExt = "ConstructionBase"
+    ADTypesEnzymeCoreExt = "EnzymeCore"
+
+    [deps.ADTypes.weakdeps]
+    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
+    ConstructionBase = "187b0558-2788-49d3-abe0-74a17ed4e7c9"
+    EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -1947,10 +1972,10 @@ weakdeps = ["ChainRulesCore", "Test"]
 
 [[deps.AbstractMCMC]]
 deps = ["BangBang", "ConsoleProgressMonitor", "Dates", "Distributed", "LogDensityProblems", "Logging", "LoggingExtras", "ProgressLogging", "Random", "StatsBase", "TerminalLoggers", "UUIDs"]
-git-tree-sha1 = "fbdfe3aff511a3a655073e89ac063f1703a06e1b"
+git-tree-sha1 = "024f6f21322a3f827dd3f94f57f778c011320354"
 registries = "General"
 uuid = "80f14c24-f653-4e6a-9b94-39d6b0f70001"
-version = "5.17.0"
+version = "5.18.0"
 
     [deps.AbstractMCMC.extensions]
     AbstractMCMCOnlineStatsExt = "OnlineStats"
@@ -1959,6 +1984,28 @@ version = "5.17.0"
     [deps.AbstractMCMC.weakdeps]
     OnlineStats = "a15396b6-48d5-5d58-9928-6d29437db91e"
     TensorBoardLogger = "899adc3e-224a-11e9-021f-63837185c80f"
+
+[[deps.AbstractPPL]]
+deps = ["ADTypes", "AbstractMCMC", "Accessors", "BangBang", "DensityInterface", "JSON", "LinearAlgebra", "MacroTools", "OrderedCollections", "Random", "StatsBase"]
+git-tree-sha1 = "142f3d8cdf7c3cc800adb1662133d1dc21280c39"
+registries = "General"
+uuid = "7a57a42e-76ec-4ea3-a279-07e840d6d9cf"
+version = "0.15.7"
+
+    [deps.AbstractPPL.extensions]
+    AbstractPPLDifferentiationInterfaceExt = ["DifferentiationInterface"]
+    AbstractPPLDistributionsExt = ["Distributions", "LinearAlgebra"]
+    AbstractPPLForwardDiffExt = ["ForwardDiff", "DiffResults"]
+    AbstractPPLMooncakeExt = ["Mooncake"]
+    AbstractPPLTestExt = ["Test"]
+
+    [deps.AbstractPPL.weakdeps]
+    DiffResults = "163ba53b-c6d8-5494-b064-1a9d43ac40c5"
+    DifferentiationInterface = "a0c0ee7d-e4b9-4e03-894e-1c5f64a51d63"
+    Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+    ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+    Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
+    Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [[deps.AbstractPlutoDingetjes]]
 git-tree-sha1 = "e71ee7b4aa06b045259a7d6101e1cb45ad140bce"
@@ -2050,13 +2097,6 @@ git-tree-sha1 = "01b8ccb13d68535d73d2b0c23e39bd23155fb712"
 registries = "General"
 uuid = "13072b0f-2c55-5437-9ae7-d433b7a33950"
 version = "1.1.0"
-
-[[deps.AxisArrays]]
-deps = ["Dates", "IntervalSets", "IterTools", "RangeArrays"]
-git-tree-sha1 = "4126b08903b777c88edf1754288144a0492c05ad"
-registries = "General"
-uuid = "39de3d68-74b9-583c-8d2d-e117c070f3a9"
-version = "0.4.8"
 
 [[deps.BangBang]]
 deps = ["Accessors", "ConstructionBase", "InitialValues", "LinearAlgebra"]
@@ -2269,6 +2309,13 @@ registries = "General"
 uuid = "8bb1440f-4735-579b-a4ab-409b98df4dab"
 version = "1.9.1"
 
+[[deps.DensityInterface]]
+deps = ["InverseFunctions", "Test"]
+git-tree-sha1 = "80c3e8639e3353e5d2912fb3a1916b8455e2494b"
+registries = "General"
+uuid = "b429d917-457f-4dbc-8f4c-0cc954292b1d"
+version = "0.4.0"
+
 [[deps.DiffResults]]
 deps = ["StaticArraysCore"]
 git-tree-sha1 = "782dd5f4561f5d267313f23853baaaa4c52ea621"
@@ -2282,6 +2329,45 @@ git-tree-sha1 = "79a2aca180a85c690c58a020d47b426954b590f8"
 registries = "General"
 uuid = "b552c78f-8df3-52c6-915a-8e097449b14b"
 version = "1.16.0"
+
+[[deps.DimensionalData]]
+deps = ["ConstructionBase", "DataAPI", "Dates", "Extents", "Interfaces", "IntervalSets", "InvertedIndices", "IteratorInterfaceExtensions", "LinearAlgebra", "OrderedCollections", "PrecompileTools", "Random", "Statistics", "TableTraits", "Tables"]
+git-tree-sha1 = "035e85101299c015549de584af1b25e733b63e28"
+registries = "General"
+uuid = "0703355e-b756-11e9-17c0-8b28908087d0"
+version = "0.30.3"
+
+    [deps.DimensionalData.extensions]
+    DimensionalDataAbstractFFTsExt = "AbstractFFTs"
+    DimensionalDataAdaptExt = "Adapt"
+    DimensionalDataAlgebraOfGraphicsExt = "AlgebraOfGraphics"
+    DimensionalDataArrayInterfaceExt = "ArrayInterface"
+    DimensionalDataCategoricalArraysExt = "CategoricalArrays"
+    DimensionalDataChainRulesCoreExt = "ChainRulesCore"
+    DimensionalDataDiskArraysExt = "DiskArrays"
+    DimensionalDataMakieExt = "Makie"
+    DimensionalDataNearestNeighborsExt = "NearestNeighbors"
+    DimensionalDataPythonCallExt = "PythonCall"
+    DimensionalDataRecipesBaseExt = "RecipesBase"
+    DimensionalDataSparseArraysExt = "SparseArrays"
+    DimensionalDataStaticArraysCoreExt = "StaticArraysCore"
+    DimensionalDataStatsBaseExt = "StatsBase"
+
+    [deps.DimensionalData.weakdeps]
+    AbstractFFTs = "621f4979-c628-5d54-868e-fcf4e3e8185c"
+    Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
+    AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
+    ArrayInterface = "4fba245c-0d91-5ea0-9b3e-6abc04ee57a9"
+    CategoricalArrays = "324d7699-5711-5eae-9e2f-1d82baa6b597"
+    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
+    DiskArrays = "3c3547ce-8d99-4f5e-a174-61eb10b00ae3"
+    Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
+    NearestNeighbors = "b8a86587-4115-5ab1-83bc-aa920d37bbce"
+    PythonCall = "6099a3de-0909-46bc-b1f4-468b9a2dfc0d"
+    RecipesBase = "3cdcf5f2-1ef4-517c-9805-6587b60abb01"
+    SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+    StaticArraysCore = "1e83bf80-4336-4d27-bf5d-d5a4f845583c"
+    StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 
 [[deps.Distances]]
 deps = ["LinearAlgebra", "Statistics", "StatsAPI"]
@@ -2344,6 +2430,12 @@ registries = "General"
 uuid = "2e619515-83b5-522b-bb60-26c02a35a201"
 version = "2.8.4+0"
 
+[[deps.Extents]]
+git-tree-sha1 = "b309b36a9e02fe7be71270dd8c0fd873625332b4"
+registries = "General"
+uuid = "411431e0-e8b7-467b-b5e0-f676ba4f2910"
+version = "0.1.6"
+
 [[deps.FFMPEG]]
 deps = ["FFMPEG_jll"]
 git-tree-sha1 = "7bd13840b4148949e290748071bbe6826b3eabcd"
@@ -2389,6 +2481,50 @@ git-tree-sha1 = "59af96b98217c6ef4ae0dfe065ac7c20831d1a84"
 registries = "General"
 uuid = "53c48c17-4a7d-5ca2-90c5-79b7896eea93"
 version = "0.8.6"
+
+[[deps.FlexiChains]]
+deps = ["AbstractMCMC", "AbstractPPL", "DelimitedFiles", "DimensionalData", "DocStringExtensions", "LinearAlgebra", "MCMCDiagnosticTools", "OrderedCollections", "PrecompileTools", "Printf", "Random", "Statistics", "StatsBase", "Tables"]
+git-tree-sha1 = "e540c9c629f26b69e9f026c7772c905549be4660"
+registries = "General"
+uuid = "4a37a8b9-6e57-4b92-8664-298d46e639f7"
+version = "0.6.45"
+
+    [deps.FlexiChains.extensions]
+    FlexiChainsAdvancedHMCExt = ["AdvancedHMC", "DimensionalData"]
+    FlexiChainsComponentArraysExt = ["ComponentArrays"]
+    FlexiChainsDynamicPPLExt = ["DynamicPPL", "Random", "DimensionalData", "OrderedCollections", "Distributions"]
+    FlexiChainsInferenceObjectsExt = ["InferenceObjects", "DimensionalData", "OrderedCollections"]
+    FlexiChainsMCMCChainsExt = ["MCMCChains", "OrderedCollections"]
+    FlexiChainsMakieExt = ["Makie", "StatsBase", "KernelDensity"]
+    FlexiChainsMonteCarloMeasurementsExt = ["MonteCarloMeasurements", "OrderedCollections"]
+    FlexiChainsPairPlotsExt = ["PairPlots", "Makie"]
+    FlexiChainsPigeonsDynamicPPLExt = ["Pigeons", "DynamicPPL", "AbstractMCMC"]
+    FlexiChainsPigeonsExt = ["Pigeons"]
+    FlexiChainsPosteriorDBExt = ["PosteriorDB", "OrderedCollections"]
+    FlexiChainsPosteriorStatsDynamicPPLExt = ["PosteriorStats", "DynamicPPL"]
+    FlexiChainsPosteriorStatsExt = ["PosteriorStats", "DimensionalData", "IntervalSets"]
+    FlexiChainsRecipesBaseExt = ["RecipesBase", "StatsBase"]
+    FlexiChainsStanSampleExt = ["StanSample"]
+    FlexiChainsStatsPlotsExt = ["StatsPlots", "DimensionalData"]
+
+    [deps.FlexiChains.weakdeps]
+    AdvancedHMC = "0bf59076-c3b1-5ca4-86bd-e02cd72cde3d"
+    ComponentArrays = "b0b7db55-cfe3-40fc-9ded-d10e2dbeff66"
+    Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+    DynamicPPL = "366bfd00-2699-11ea-058f-f148b4cae6d8"
+    InferenceObjects = "b5cf5a8d-e756-4ee3-b014-01d49d192c00"
+    IntervalSets = "8197267c-284f-5f27-9208-e0e47529a953"
+    KernelDensity = "5ab0869b-81aa-558d-bb23-cbf5423bbe9b"
+    MCMCChains = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
+    Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
+    MonteCarloMeasurements = "0987c9cc-fe09-11e8-30f0-b96dd679fdca"
+    PairPlots = "43a3c2be-4208-490b-832a-a21dcd55d7da"
+    Pigeons = "0eb8d820-af6a-4919-95ae-11206f830c31"
+    PosteriorDB = "1c4bc282-d2f5-44f9-b6d1-8c4424a23ad4"
+    PosteriorStats = "7f36be82-ad55-44ba-a5c0-b8b5480d7aa5"
+    RecipesBase = "3cdcf5f2-1ef4-517c-9805-6587b60abb01"
+    StanSample = "c1514b29-d3a0-5178-b312-660c88baa699"
+    StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
 
 [[deps.Fontconfig_jll]]
 deps = ["Artifacts", "Bzip2_jll", "Expat_jll", "FreeType2_jll", "JLLWrappers", "Libdl", "Libuuid_jll", "Zlib_jll"]
@@ -2561,6 +2697,12 @@ deps = ["Markdown"]
 uuid = "b77e0a4c-d291-57a0-90e8-8db25a27a240"
 version = "1.11.0"
 
+[[deps.Interfaces]]
+git-tree-sha1 = "331ff37738aea1a3cf841ddf085442f31b84324f"
+registries = "General"
+uuid = "85a1e053-f937-4924-92a5-1367d23b7b87"
+version = "0.3.2"
+
 [[deps.Interpolations]]
 deps = ["Adapt", "AxisAlgorithms", "ChainRulesCore", "LinearAlgebra", "OffsetArrays", "Random", "Ratios", "SharedArrays", "SparseArrays", "StaticArrays", "WoodburyMatrices"]
 git-tree-sha1 = "48922d06068130f87e43edef52382e6a94305ae6"
@@ -2616,12 +2758,6 @@ git-tree-sha1 = "b2d91fe939cae05960e760110b328288867b5758"
 registries = "General"
 uuid = "92d709cd-6900-40b7-9082-c6be49f344b6"
 version = "0.2.6"
-
-[[deps.IterTools]]
-git-tree-sha1 = "42d5f897009e7ff2cf88db414a389e5ed1bdd023"
-registries = "General"
-uuid = "c8e1da08-722c-5040-9ed9-7db0dc04731e"
-version = "1.10.0"
 
 [[deps.IteratorInterfaceExtensions]]
 git-tree-sha1 = "a3f24677c21f5bbe9d2a714f95dcd58337fb2856"
@@ -2806,10 +2942,10 @@ version = "1.13.0"
 
 [[deps.LogDensityProblems]]
 deps = ["ArgCheck", "DocStringExtensions", "Random"]
-git-tree-sha1 = "d9625f27ded4ad726ceca7819394a4cc77ed25b3"
+git-tree-sha1 = "8b2ee9846aefcbede7736fcf30af25d0b2b69f47"
 registries = "General"
 uuid = "6fdf6af0-433a-55f7-b3ed-c6c6e0b8df7c"
-version = "2.2.0"
+version = "2.2.1"
 
 [[deps.LogExpFunctions]]
 deps = ["DocStringExtensions", "IrrationalConstants", "LinearAlgebra"]
@@ -2834,45 +2970,32 @@ version = "1.11.0"
 
 [[deps.LoggingExtras]]
 deps = ["Dates", "Logging"]
-git-tree-sha1 = "f00544d95982ea270145636c181ceda21c4e2575"
+git-tree-sha1 = "0edd032d77e7582cb40e13f6873d1bdb1c0fd013"
 registries = "General"
 uuid = "e6f89c97-d47a-5376-807f-9c37f3926c36"
-version = "1.2.0"
-
-[[deps.MCMCChains]]
-deps = ["AbstractMCMC", "AxisArrays", "DataAPI", "Dates", "Distributions", "IteratorInterfaceExtensions", "KernelDensity", "LinearAlgebra", "MCMCDiagnosticTools", "MLJModelInterface", "NaturalSort", "OrderedCollections", "PrettyTables", "Random", "RecipesBase", "Statistics", "StatsBase", "StatsFuns", "TableTraits", "Tables"]
-git-tree-sha1 = "72a2ab7fdfd25a789da2d2d1448f99e6728aaa9a"
-registries = "General"
-uuid = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
-version = "7.8.1"
-
-    [deps.MCMCChains.extensions]
-    MCMCChainsCSVExt = "CSV"
-    MCMCChainsJSONExt = "JSON"
-
-    [deps.MCMCChains.weakdeps]
-    CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
-    JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+version = "1.3.0"
 
 [[deps.MCMCDiagnosticTools]]
-deps = ["AbstractFFTs", "DataAPI", "DataStructures", "Distributions", "LinearAlgebra", "MLJModelInterface", "Random", "SpecialFunctions", "Statistics", "StatsBase", "StatsFuns", "Tables"]
-git-tree-sha1 = "345bedeaf7d650f673fefa042dd8384c63de6c68"
+deps = ["AbstractFFTs", "AliasTables", "LinearAlgebra", "Random", "SpecialFunctions", "Statistics", "StatsBase", "StatsFuns"]
+git-tree-sha1 = "4d47fa1e6858c7a7ad05ac644fcbdbfd7ee85f80"
 registries = "General"
 uuid = "be115224-59cd-429b-ad48-344e309966f0"
-version = "0.3.19"
+version = "0.3.20"
+
+    [deps.MCMCDiagnosticTools.extensions]
+    MLJBaseExt = ["Distributions", "MLJBase", "MLJModelInterface", "Tables"]
+
+    [deps.MCMCDiagnosticTools.weakdeps]
+    Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+    MLJBase = "a7f614a8-145f-11e9-1d2a-a57a1082229d"
+    MLJModelInterface = "e80e1ace-859a-464e-9ed9-23947d8ae3ea"
+    Tables = "bd369af6-aec1-5ad0-b16a-f7cc5008161c"
 
 [[deps.MIMEs]]
 git-tree-sha1 = "c64d943587f7187e751162b3b84445bbbd79f691"
 registries = "General"
 uuid = "6c6e2e6c-3030-632d-7369-2d6c69616d65"
 version = "1.1.0"
-
-[[deps.MLJModelInterface]]
-deps = ["InteractiveUtils", "REPL", "Random", "ScientificTypesBase", "StatisticalTraits"]
-git-tree-sha1 = "c275fae2e693206b4527dd9d2382aa15359ef3ed"
-registries = "General"
-uuid = "e80e1ace-859a-464e-9ed9-23947d8ae3ea"
-version = "1.12.1"
 
 [[deps.MacroTools]]
 git-tree-sha1 = "1e0228a030642014fe5cfe68c2c0a818f9e3f522"
@@ -2904,7 +3027,7 @@ version = "1.11.0"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.8.13"
+version = "2026.11.5"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
@@ -2926,12 +3049,6 @@ git-tree-sha1 = "dbd2e8cd2c1c27f0b584f6661b4309609c5a685e"
 registries = "General"
 uuid = "77ba4419-2d1f-58cd-9bb1-8ffee604a2e3"
 version = "1.1.4"
-
-[[deps.NaturalSort]]
-git-tree-sha1 = "eda490d06b9f7c00752ee81cfa451efe55521e21"
-registries = "General"
-uuid = "c020b1a1-e9b0-503a-9c33-f039bfc54a85"
-version = "1.0.0"
 
 [[deps.NearestNeighbors]]
 deps = ["AbstractTrees", "Distances", "StaticArrays"]
@@ -2970,7 +3087,7 @@ version = "1.3.6+0"
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
@@ -3005,7 +3122,7 @@ version = "2.0.3"
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "efcefdf7-47ab-520b-bdef-62a2eaa19f15"
-version = "10.46.0+0"
+version = "10.47.0+0"
 
 [[deps.PDMats]]
 deps = ["LinearAlgebra", "SparseArrays", "SuiteSparse"]
@@ -3155,11 +3272,19 @@ uuid = "33c8b6b6-d38a-422a-b730-caa89a2f386c"
 version = "0.1.6"
 
 [[deps.ProgressMeter]]
-deps = ["Distributed", "Printf"]
-git-tree-sha1 = "fbb92c6c56b34e1a2c4c36058f68f332bec840e7"
+deps = ["Printf"]
+git-tree-sha1 = "ce5ba3edfdeba107a721748d53b5f5887f415853"
 registries = "General"
 uuid = "92933f4c-e287-5a05-a399-4b506db050ca"
-version = "1.11.0"
+version = "1.13.0"
+
+    [deps.ProgressMeter.extensions]
+    ProgressMeterDistributedExt = "Distributed"
+    ProgressMeterIJuliaExt = "IJulia"
+
+    [deps.ProgressMeter.weakdeps]
+    Distributed = "8ba89e20-285c-5b6f-9357-94700520ee1b"
+    IJulia = "7073ff75-c697-5162-941a-fcdaad2a7d2a"
 
 [[deps.PtrArrays]]
 git-tree-sha1 = "4fbbafbc6251b883f4d2705356f3641f3652a7fe"
@@ -3224,12 +3349,6 @@ version = "1.11.0"
 deps = ["SHA"]
 uuid = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 version = "1.11.0"
-
-[[deps.RangeArrays]]
-git-tree-sha1 = "b9039e93773ddcfc828f12aadf7115b4b4d225f5"
-registries = "General"
-uuid = "b3c3ace0-ae52-54e7-9d0b-2c1406fd6b9d"
-version = "0.3.2"
 
 [[deps.Ratios]]
 deps = ["Requires"]
@@ -3317,13 +3436,6 @@ version = "3.0.11"
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 version = "1.0.0"
 
-[[deps.ScientificTypesBase]]
-deps = ["InteractiveUtils"]
-git-tree-sha1 = "e785eaa35a0f5518a388f9010e66fda64ea95ede"
-registries = "General"
-uuid = "30f210dd-8aff-4c5f-94ba-8e64358c1161"
-version = "3.1.0"
-
 [[deps.Scratch]]
 deps = ["Dates"]
 git-tree-sha1 = "9b81b8393e50b7d4e6d0a9f14e192294d3b7c109"
@@ -3398,13 +3510,6 @@ git-tree-sha1 = "6ab403037779dae8c514bad259f32a447262455a"
 registries = "General"
 uuid = "1e83bf80-4336-4d27-bf5d-d5a4f845583c"
 version = "1.4.4"
-
-[[deps.StatisticalTraits]]
-deps = ["ScientificTypesBase"]
-git-tree-sha1 = "d3ddfea0085bf97e01fbe8dadf83df7d60a0aa43"
-registries = "General"
-uuid = "64bff920-2084-43da-a3e6-9bb72801c0c9"
-version = "3.6.0"
 
 [[deps.Statistics]]
 deps = ["LinearAlgebra"]
@@ -3893,7 +3998,7 @@ version = "1.70.0+0"
 [[deps.p7zip_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
-version = "17.8.3+0"
+version = "17.8.5+0"
 
 [[deps.x264_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -3982,6 +4087,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─3d7c71ce-6532-4cd8-a4a3-5ef2ded70caa
 # ╟─358719cd-d903-45ab-bba6-7fe91697d1ee
 # ╟─2c18acb0-9bc5-4336-a10d-727538dbd3c8
+# ╟─a3715431-2b8b-4ef1-b601-45ed92bc3bb2
 # ╟─52b29fcc-c534-4bba-866a-e7622c5a5e11
 # ╟─55ed9e58-7feb-4dbc-b807-05796a02fc62
 # ╟─2c06c3f1-11e6-4191-b505-080342a9b787

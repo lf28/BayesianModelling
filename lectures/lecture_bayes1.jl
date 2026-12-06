@@ -68,15 +68,15 @@ md"""
 ## In this lecture
 
 #### More Bayesian inference 
-  * the workflow: modelling + computation
+  * ##### the workflow: modelling + computation
 
 
-  * Estimate the bias of a coin (Bernoulli likelihood)
+  * ##### estimate the bias of a coin (Bernoulli likelihood)
     * a classic statistical inference problem
     * compare with the **frequentist** method
 
 
-* *Two Amazon seller problem as an example
+#### Two Amazon seller problem as an example
   
   
 
@@ -588,7 +588,7 @@ let
     plot!(post_plt, θs, posterior_dis, color=2, label="Posterior", fill=true, alpha=0.5)
     plot!(post_plt, θs, 1/length(θs) * ones(length(θs)), seriestype=:sticks, markershape=:circle, color=1, alpha=0.2, label="")
     plot!(post_plt, θs, 1/length(θs) * ones(length(θs)), color=1, label="Prior", fill=true, alpha=0.2)
-    like_plt = plot(θs, θ -> ℓ(θ, 𝒟), seriestype=:sticks, color=1, markershape=:circle, xlabel=L"θ", ylabel=L"P(\{0,0\}|θ)", label="", title="Likelihood: "*L"P(\{0,0\}|\theta)")
+    like_plt = plot(θs, θ -> ℓ(θ, 𝒟), seriestype=:sticks, color=1, markershape=:circle, xlabel=L"θ", ylabel=L"P(\mathcal{D}|θ)", label="", title="Likelihood: "*L"P(\mathcal{D}|\theta)")
     plot(prior_plt_seller, like_plt, post_plt, layout=l)
 end
 

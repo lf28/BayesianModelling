@@ -619,6 +619,82 @@ $\large a_N= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.$
 """
 
 
+# ╔═╡ e1bb37e8-d3b5-416f-b90a-fb611864b402
+Foldable(
+    "Derivation details on the Gamma-Gaussian conjugacy.",
+    md"
+```math
+\begin{align}
+ p(\phi|\mathcal D)&\propto p(\phi) p(\mathcal D|\mu, \phi)\\
+&= \underbrace{\frac{b_0^{a_0}}{\Gamma(a_0)} \phi^{a_0-1} e^{-b_0 \phi}}_{p(\phi)} \underbrace{\frac{1}{ (\sqrt{2\pi})^N}\phi^{\frac{N}{2}}e^{\frac{-\phi\cdot \sum_{n} (d_n-\mu)^2}{2}}}_{p(\mathcal D|\phi, \mu)}\\
+&\propto \phi^{a_0+\frac{N}{2}-1} \exp\left \{-\left (b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}\right )\phi\right \} \\
+&= \phi^{a_N-1} e^{- b_N \phi}, 
+\end{align}
+```
+where ``a_n= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.`` Note this is a unnormalised Gamma distribution (whose normalising constant can be read off directly from a Gamma distribution), therefore 
+
+
+$$p(\phi|\mathcal D)= \text{Gamma}(a_N, b_N).$$
+
+"
+)
+
+# ╔═╡ 4f4882c5-bd3f-4fbe-8a59-cafc5d365d99
+md"""
+
+## Demonstration
+
+
+#### **Demonstration:** We first simulate ``N=100`` Gaussian observations with 
+
+* ##### mean ``\mu=0`` and 
+* ##### ``\phi= 1/\sigma^2 = 2``.
+
+"""
+
+# ╔═╡ 78bd6dea-8bcb-408f-9dc3-8a34907a4566
+begin
+    σ² = 0.5
+    true_ϕ = 1/σ²
+    N = 100
+    Random.seed!(100)
+    # Gaussian's density in Distributions.jl is implemented with standard deviation σ rather than σ²
+    gaussian_data = rand(Normal(0, sqrt(σ²)), N)
+    plot(Normal(0, sqrt(σ²)), xlabel=L"d", ylabel="density", label=L"\mathcal{N}(0, 1/2)", title="Simulated Gaussian observations")
+    scatter!(gaussian_data, 0.01 .* ones(N), markershape=:vline, c=1, label=L"d_n")
+end
+
+# ╔═╡ 42603c08-01de-4036-928a-d6a9c2dffbb3
+gaussian_data
+
+# ╔═╡ 83586a99-02e5-42e3-83b2-2d90d3d3e396
+md"""
+* a vague Gamma prior with ``a_0=b_0=0.5``; 
+
+* and the posterior is ``\texttt{Gamma}(a_0+ 100/2, b_0+ \texttt{sse}/2)`` 
+"""
+
+# ╔═╡ 644cbe41-2027-4e3f-a31f-c656a1158466
+begin
+    a₀ = 1.0
+    b₀ = 1.0
+    # Gamma in Distributions.jl is implemented with shape and scale parameters where the second parameter is 1/b 
+    prior_ϕ = Gamma(a₀, 1/b₀)
+    posterior_ϕ = Gamma(a₀ + N/2, 1/(b₀ + sum(gaussian_data .^ 2)/2))
+end;
+
+# ╔═╡ 1a483bed-1639-41b4-ad7f-40b009bd45a9
+let
+    plot(prior_ϕ, xlim=[0, 5], ylim=[0, 1.5], lw=2, fill=(0, 0.2), label="Prior " * L"p(\phi)", xlabel=L"\phi", ylabel="density", title="Conjugate inference of a Gaussian's precision")
+
+    plot!(posterior_ϕ, lw=2, fill=(0, 0.2), label="Posterior " * L"p(\phi|\mathcal{D})")
+    vline!([true_ϕ], label="true "*L"\phi", lw=4)
+    vline!([mean(prior_ϕ)], label="prior mean", lw=2, lc=1, ls=:dash)
+    vline!([mean(posterior_ϕ)], label="posterior mean", lw=2, lc=2, ls=:dash)
+    # vline!([1/σ²], label="true "*L"λ", lw=2)
+    # end
+end
+
 # ╔═╡ cf7b36c9-1c78-4ef6-bd06-2590b67c3703
 md"""
 ## Details*
@@ -680,82 +756,6 @@ $$\mathbb{E}[\phi|\mathcal D] = \frac{a_N}{b_N} = \frac{a_0 + N/2}{b_0 + {\sum_n
 $$\hat \sigma^2 =1/\hat{\phi} = \frac{\sum_n (d_n-\mu)^2}{N}$$
 
 """
-
-# ╔═╡ e1bb37e8-d3b5-416f-b90a-fb611864b402
-Foldable(
-    "Derivation details on the Gamma-Gaussian conjugacy.",
-    md"
-```math
-\begin{align}
- p(\phi|\mathcal D)&\propto p(\phi) p(\mathcal D|\mu, \phi)\\
-&= \underbrace{\frac{b_0^{a_0}}{\Gamma(a_0)} \phi^{a_0-1} e^{-b_0 \phi}}_{p(\phi)} \underbrace{\frac{1}{ (\sqrt{2\pi})^N}\phi^{\frac{N}{2}}e^{\frac{-\phi\cdot \sum_{n} (d_n-\mu)^2}{2}}}_{p(\mathcal D|\phi, \mu)}\\
-&\propto \phi^{a_0+\frac{N}{2}-1} \exp\left \{-\left (b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}\right )\phi\right \} \\
-&= \phi^{a_N-1} e^{- b_N \phi}, 
-\end{align}
-```
-where ``a_n= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.`` Note this is a unnormalised Gamma distribution (whose normalising constant can be read off directly from a Gamma distribution), therefore 
-
-
-$$p(\phi|\mathcal D)= \text{Gamma}(a_N, b_N).$$
-
-"
-)
-
-# ╔═╡ 4f4882c5-bd3f-4fbe-8a59-cafc5d365d99
-md"""
-
-## Demonstration
-
-
-#### **Demonstration:** We first simulate ``N=100`` Gaussian observations with 
-
-* ##### mean ``\mu=0`` and 
-* ##### ``\phi= 1/\sigma^2 = 2``.
-
-"""
-
-# ╔═╡ 78bd6dea-8bcb-408f-9dc3-8a34907a4566
-begin
-    σ² = 0.5
-    true_ϕ = 1/σ²
-    N = 100
-    Random.seed!(100)
-    # Gaussian's density in Distributions.jl is implemented with standard deviation σ rather than σ²
-    gaussian_data = rand(Normal(0, sqrt(σ²)), N)
-    plot(Normal(0, sqrt(σ²)), xlabel=L"d", ylabel="density", label=L"\mathcal{N}(0, 1/2)", title="Simulated Gaussian observations")
-    scatter!(gaussian_data, 0.01 .* ones(N), markershape=:vline, c=1, label=L"d_n")
-end
-
-# ╔═╡ 42603c08-01de-4036-928a-d6a9c2dffbb3
-gaussian_data
-
-# ╔═╡ 83586a99-02e5-42e3-83b2-2d90d3d3e396
-md"""
-* a vague Gamma prior with ``a_0=b_0=0.5``; 
-
-* and the posterior is ``\texttt{Gamma}(a_0+ 100/2, b_0+ \texttt{sse}/2)`` 
-"""
-
-# ╔═╡ 644cbe41-2027-4e3f-a31f-c656a1158466
-begin
-    a₀ = 0.5
-    b₀ = 0.5
-    # Gamma in Distributions.jl is implemented with shape and scale parameters where the second parameter is 1/b 
-    prior_ϕ = Gamma(a₀, 1/b₀)
-    posterior_ϕ = Gamma(a₀ + N/2, 1/(b₀ + sum(gaussian_data .^ 2)/2))
-end;
-
-# ╔═╡ 1a483bed-1639-41b4-ad7f-40b009bd45a9
-let
-    plot(prior_ϕ, xlim=[0, 5], ylim=[0, 1.5], lw=2, fill=(0, 0.2), label="Prior " * L"p(\phi)", xlabel=L"\phi", ylabel="density", title="Conjugate inference of a Gaussian's precision")
-
-    plot!(posterior_ϕ, lw=2, fill=(0, 0.2), label="Posterior " * L"p(\phi|\mathcal{D})")
-    vline!([true_ϕ], label="true "*L"\phi", lw=4)
-    vline!([mean(prior_ϕ)], label="prior mean", lw=2, lc=1, ls=:dash)
-    vline!([mean(posterior_ϕ)], label="posterior mean", lw=2, lc=2, ls=:dash)
-    # vline!([1/σ²], label="true "*L"λ", lw=2)
-    # end
-end
 
 # ╔═╡ 29a49584-3a52-410e-8f15-1d9293955826
 # md"""

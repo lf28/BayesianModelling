@@ -464,8 +464,8 @@ Since the problem is relatively simple, we can manually calculate the posterior 
 
 which can be implemented as 
 ```julia
-# extract the posterior samples as a R × (N+1) matrix; the third to last are the samples for β
-βs_samples = Array(chain_hier[:,:,1])[:, 3:end]
+# extract the posterior samples as a R × (N+1) matrix: the intercept and the coefficients β
+βs_samples = [reshape(chain_hier[:intercept], 1000, :) reshape(chain_hier[:coefficients, stack=true], 1000, :)]
 # need to apply a transpose on the β samples such that the matrix multiplication makes sense
 μ_preds = Φₜₑₛₜ * βs_samples'
 ```

@@ -29,7 +29,6 @@ begin
 	using StatsFuns:logistic
 	using Turing
     using GLM
-	using MCMCChains
 	using Random
 	using LaTeXStrings
 	using Logging; 
@@ -38,6 +37,9 @@ end;
 
 # ╔═╡ 460bf0e3-b30f-47c3-9e5a-39022c7e05df
 using MLDatasets
+
+# ╔═╡ 97599a8e-4bad-4cb6-92dd-ab9053db9d74
+ENV["GKS_ENCODING"] = "utf-8" # Allows the use of unicode characters in Plots.jl
 
 # ╔═╡ 709e2b13-67d2-4e5b-b148-aba16431b0ae
 TableOfContents()
@@ -623,10 +625,6 @@ md"""
 
 # ╔═╡ 81040385-7216-4b79-af50-14098754a27f
 begin
-	stats_μ_pred = describe(Chains(μ_preds'))
-	# lower = stats_μ_pred[:, Symbol("2.5%")]
-	# upper = stats_μ_pred[:, Symbol("97.5%")]
-	# middle = stats_μ_pred[:, Symbol("50.0%")]
 	lower = [quantile(row, [0.025])[1] for row in eachrow(μ_preds)]
 	upper = [quantile(row, [0.975])[1] for row in eachrow(μ_preds)]
 	middle = [quantile(row, [0.5])[1] for row in eachrow(μ_preds)]
@@ -972,6 +970,21 @@ end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
+[compat]
+CSV = "~0.10.17"
+DataFrames = "~1.8.2"
+GLM = "~1.9.5"
+LaTeXStrings = "~1.4.1"
+MLDatasets = "~0.7.21"
+Plots = "~1.41.7"
+PlutoTeachingTools = "~0.5.0"
+PlutoUI = "~0.7.83"
+RDatasets = "~0.8.1"
+StatsBase = "~0.34.13"
+StatsFuns = "~2.2.1"
+StatsPlots = "~0.15.8"
+Turing = "~0.49.0"
+
 [deps]
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
@@ -979,7 +992,6 @@ GLM = "38e38edf-8417-5370-95a0-9cbb8c7f171a"
 LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
-MCMCChains = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
 MLDatasets = "eb30cadb-4394-5ae3-aed4-317e484a6458"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 PlutoTeachingTools = "661c6b06-c737-4d37-b85c-46df65de6f69"
@@ -990,31 +1002,15 @@ StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsFuns = "4c63d2b9-4356-54db-8cca-17b64c39e42c"
 StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
 Turing = "fce5fe82-541a-59a6-adf8-730c64b5f9a0"
-
-[compat]
-CSV = "~0.10.17"
-DataFrames = "~1.8.2"
-GLM = "~1.9.5"
-LaTeXStrings = "~1.4.1"
-MCMCChains = "~7.8.1"
-MLDatasets = "~0.7.21"
-Plots = "~1.41.7"
-PlutoTeachingTools = "~0.5.0"
-PlutoUI = "~0.7.83"
-RDatasets = "~0.8.1"
-StatsBase = "~0.34.13"
-StatsFuns = "~2.2.1"
-StatsPlots = "~0.15.8"
-Turing = "~0.49.0"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.2"
+julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "b38368dbc938b88d2af338363bb39978b1ed9160"
+project_hash = "bf244af845cb9403044ae8f5cfae661537764d42"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -1300,13 +1296,6 @@ git-tree-sha1 = "01b8ccb13d68535d73d2b0c23e39bd23155fb712"
 registries = "General"
 uuid = "13072b0f-2c55-5437-9ae7-d433b7a33950"
 version = "1.1.0"
-
-[[deps.AxisArrays]]
-deps = ["Dates", "IntervalSets", "IterTools", "RangeArrays"]
-git-tree-sha1 = "4126b08903b777c88edf1754288144a0492c05ad"
-registries = "General"
-uuid = "39de3d68-74b9-583c-8d2d-e117c070f3a9"
-version = "0.4.8"
 
 [[deps.BFloat16s]]
 deps = ["LinearAlgebra", "Printf", "Random"]
@@ -2420,12 +2409,6 @@ registries = "General"
 uuid = "92d709cd-6900-40b7-9082-c6be49f344b6"
 version = "0.2.6"
 
-[[deps.IterTools]]
-git-tree-sha1 = "42d5f897009e7ff2cf88db414a389e5ed1bdd023"
-registries = "General"
-uuid = "c8e1da08-722c-5040-9ed9-7db0dc04731e"
-version = "1.10.0"
-
 [[deps.IteratorInterfaceExtensions]]
 git-tree-sha1 = "a3f24677c21f5bbe9d2a714f95dcd58337fb2856"
 registries = "General"
@@ -2760,18 +2743,6 @@ registries = "General"
 uuid = "23992714-dd62-5051-b70f-ba57cb901cac"
 version = "0.11.2"
 
-[[deps.MCMCChains]]
-deps = ["AbstractMCMC", "AxisArrays", "DataAPI", "Dates", "Distributions", "IteratorInterfaceExtensions", "KernelDensity", "LinearAlgebra", "MCMCDiagnosticTools", "MLJModelInterface", "NaturalSort", "OrderedCollections", "PrettyTables", "Random", "RecipesBase", "Statistics", "StatsBase", "StatsFuns", "TableTraits", "Tables"]
-git-tree-sha1 = "72a2ab7fdfd25a789da2d2d1448f99e6728aaa9a"
-registries = "General"
-uuid = "c7f686f2-ff18-58e9-bc7b-31028e88f75d"
-version = "7.8.1"
-weakdeps = ["CSV", "JSON"]
-
-    [deps.MCMCChains.extensions]
-    MCMCChainsCSVExt = "CSV"
-    MCMCChainsJSONExt = "JSON"
-
 [[deps.MCMCDiagnosticTools]]
 deps = ["AbstractFFTs", "DataAPI", "DataStructures", "Distributions", "LinearAlgebra", "MLJModelInterface", "Random", "SpecialFunctions", "Statistics", "StatsBase", "StatsFuns", "Tables"]
 git-tree-sha1 = "345bedeaf7d650f673fefa042dd8384c63de6c68"
@@ -2924,7 +2895,7 @@ version = "0.3.4"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.8.13"
+version = "2026.11.5"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
@@ -2992,12 +2963,6 @@ registries = "General"
 uuid = "77ba4419-2d1f-58cd-9bb1-8ffee604a2e3"
 version = "1.1.4"
 
-[[deps.NaturalSort]]
-git-tree-sha1 = "eda490d06b9f7c00752ee81cfa451efe55521e21"
-registries = "General"
-uuid = "c020b1a1-e9b0-503a-9c33-f039bfc54a85"
-version = "1.0.0"
-
 [[deps.NearestNeighbors]]
 deps = ["AbstractTrees", "Distances", "StaticArrays"]
 git-tree-sha1 = "576eb4656529c12e77a46b17c23103dfba9fa570"
@@ -3035,7 +3000,7 @@ version = "1.3.6+0"
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
@@ -3161,7 +3126,7 @@ version = "2.0.3"
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "efcefdf7-47ab-520b-bdef-62a2eaa19f15"
-version = "10.46.0+0"
+version = "10.47.0+0"
 
 [[deps.PDMats]]
 deps = ["LinearAlgebra", "SparseArrays", "SuiteSparse"]
@@ -3467,12 +3432,6 @@ git-tree-sha1 = "c6ec94d2aaba1ab2ff983052cf6a606ca5985902"
 registries = "General"
 uuid = "e6cf234a-135c-5ec9-84dd-332b85af5143"
 version = "1.6.0"
-
-[[deps.RangeArrays]]
-git-tree-sha1 = "b9039e93773ddcfc828f12aadf7115b4b4d225f5"
-registries = "General"
-uuid = "b3c3ace0-ae52-54e7-9d0b-2c1406fd6b9d"
-version = "0.3.2"
 
 [[deps.Ratios]]
 deps = ["Requires"]
@@ -4605,7 +4564,7 @@ version = "1.70.0+0"
 [[deps.p7zip_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
-version = "17.8.3+0"
+version = "17.8.5+0"
 
 [[deps.s2n_tls_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -4642,6 +4601,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─f49dc24c-2220-11ed-0ff2-2df7e9f3a0cf
+# ╟─97599a8e-4bad-4cb6-92dd-ab9053db9d74
 # ╟─460bf0e3-b30f-47c3-9e5a-39022c7e05df
 # ╟─709e2b13-67d2-4e5b-b148-aba16431b0ae
 # ╟─4576a61d-4feb-4a1a-b181-8dc941c24b3b
