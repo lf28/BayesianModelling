@@ -435,8 +435,8 @@ plot(cf_chain)
 md"""
 
 We can also check chain diagnostic statistics such as 
-* `rhat` ``\approx 0.99``; as a rule of thumb `rhat` should be smaller than 1.01
-* `ess` ``\approx 1920``; (effective sample size) signals efficiency of the sampler
+* `rhat` ``\approx`` $(round(Turing.summarystats(cf_chain)[@varname(θ), stat=:rhat]; digits=3)); as a rule of thumb `rhat` should be smaller than 1.01
+* `ess` ``\approx`` $(round(Int, Turing.summarystats(cf_chain)[@varname(θ), stat=:ess_bulk])); (effective sample size) signals efficiency of the sampler
 
 Both statistics show the sampler has mixed well.
 """
