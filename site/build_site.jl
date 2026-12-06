@@ -32,15 +32,14 @@ end
 
 is_notebook(path) = startswith(readline(path), "### A Pluto.jl notebook ###")
 
+# notebooks kept in the repository but not published (no longer used in the course)
+const UNPUBLISHED = ["exercise/exercise1.jl"]
+
+# Only notebooks committed to git are published (an untracked draft stays private).
 function find_notebooks()
-	found = String[]
-	for (root, dirs, files) in walkdir(REPO)
-		filter!(d -> !(startswith(d, ".") || joinpath(root, d) == SITE_DIR), dirs)
-		for f in files
-			endswith(f, ".jl") && !occursin("backup", f) || continue
-			path = joinpath(root, f)
-			is_notebook(path) && push!(found, relpath(path, REPO))
-		end
+	tracked = readlines(`git -C $REPO ls-files -- '*.jl'`)
+	found = filter(tracked) do nb
+		!startswith(nb, "site/") && !occursin("backup", nb) && !(nb in UNPUBLISHED) && is_notebook(joinpath(REPO, nb))
 	end
 	return sort(found)
 end

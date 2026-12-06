@@ -11,8 +11,8 @@ julia site/build_site.jl --assemble   # only rewrite site/_site from what is alr
 julia site/build_site.jl --deploy     # push site/_site to gh-pages (as one orphan commit)
 ```
 
-- **What is published**: every Pluto notebook in the repository (Pluto's `* backup N.jl` copies are
-  skipped), at the same path as its source: `lectures/lecture_turing.jl` becomes
+- **What is published**: every Pluto notebook committed to the repository (except Pluto's `* backup N.jl`
+  copies and those listed in `UNPUBLISHED` in `build_site.jl`), at the same path as its source: `lectures/lecture_turing.jl` becomes
   `lectures/lecture_turing.html`. Each page is published with its `.plutostate` and its `.jl` file.
   Commit before deploying: the site is built from the working tree.
 - **Errors**: `site/build/status.tsv` lists the number of errored cells per notebook. `--deploy`
