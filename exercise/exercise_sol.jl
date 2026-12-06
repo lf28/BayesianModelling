@@ -58,7 +58,7 @@ Lei Fang (lf28@st-andrews.ac.uk)
 
 *University of St Andrews, UK*
 
-*March 2023*
+*Oct 2026*
 
 """
 
@@ -68,7 +68,7 @@ md"""
 ## Question 1
 
 
-A coin with a unknown bias ``\theta`` was tossed 30 times and the tossing results are recorded and stored in `coin_flip_data`.
+A coin with an unknown bias ``\theta`` was tossed 30 times and the tossing results are recorded and stored in `coin_flip_data`.
 """
 
 # ╔═╡ 7df2e2fa-f9bd-49bb-9c24-bf042a392651
@@ -177,7 +177,7 @@ md"""
 
 Recall the seven scientist problem
 !!! question "Seven scientist problem"
-	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (*i.e.* to have small observation variance ``\sigma^2``, and some of them to turn in wildly inaccurate answers (*i.e.* to have enormous measurement error). What is the unknown signal ``\mu``?
+	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (*i.e.* to have small observation variance ``\sigma^2``), and some of them to turn in wildly inaccurate answers (*i.e.* to have enormous measurement error). What is the unknown signal ``\mu``?
 
 	The seven measurements are:
 
@@ -213,7 +213,7 @@ md"""
 
 * ###### Create a Bayesian model for this problem
   * what are the random variables?
-  * what is the data-generating process
+  * what is the data-generating process?
 
 * ###### Draw the corresponding directed graphical model
 
@@ -289,7 +289,7 @@ end
 
 # ╔═╡ 7e639d0a-e1d8-46e8-968f-f278bc9397a8
 md"""
-One possible model is to introduce hidden nodes ``z_i \in\{0, 1\}`` to indicate whether a scientist good or bad; and the model becomes a mixture model. The PGM becomes:
+One possible model is to introduce hidden nodes ``z_i \in\{0, 1\}`` to indicate whether a scientist is good or bad; and the model becomes a mixture model. The PGM becomes:
 
 
 
@@ -302,7 +302,7 @@ html"<center><img src='https://sites.cs.st-andrews.ac.uk/people/lf28/figs/sevenh
 
 # ╔═╡ 1c8c5fd4-bf3a-42e6-bb4a-c4ea8697c4be
 md"""
-``\pi \sim \texttt{Beta}(c_0, d_0)`` is the proportion of good scientist. And the rest are similar to the original problem. However, a better model for this problem is listed below:
+``\pi \sim \texttt{Beta}(c_0, d_0)`` is the proportion of bad scientists. And the rest are similar to the original problem. However, a better model for this problem is listed below:
 
 """
 
@@ -556,14 +556,22 @@ md"""
 # ╔═╡ 1bdde86f-73fb-4245-98ee-8236f397279e
 md"""
 
-For better visualisation, let's change the names of the coefficient from general "coefficients" to their real feature names
+For better visualisation, let's change the names of the coefficients from general "coefficients" to their real feature names
 """
 
+# ╔═╡ e7b1b340-18e7-4bda-a71c-abcde393556f
+chain_linreg_ = let names = [:σ², :intercept, :CRIM, :RM, :AGE, :DIS]
+	# the samples (iterations × chains × parameters), with the coefficients under their feature names
+	samples = cat(chain_linreg[@varname(σ²)], chain_linreg[@varname(intercept)],
+		[chain_linreg[@varname(coefficients[k])] for k in 1:4]...; dims = 3)
+	SymChain(Array(samples), Tuple(FlexiChains.Parameter.(names)))
+end
+
 # ╔═╡ bd5ecc25-0334-4535-aa36-bea10f4bf57b
-plot(chain_linreg)
+plot(chain_linreg_)
 
 # ╔═╡ 16369fee-c289-43c3-990b-6b9827492bad
-summarystats(chain_linreg)
+summarystats(chain_linreg_)
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -4171,6 +4179,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═fedb3058-75ed-49e0-b923-37d4b6a84a8c
 # ╟─a26fa1a4-0a4c-4786-8720-4eb261410f33
 # ╟─1bdde86f-73fb-4245-98ee-8236f397279e
+# ╠═e7b1b340-18e7-4bda-a71c-abcde393556f
 # ╟─bd5ecc25-0334-4535-aa36-bea10f4bf57b
 # ╠═16369fee-c289-43c3-990b-6b9827492bad
 # ╟─00000000-0000-0000-0000-000000000001

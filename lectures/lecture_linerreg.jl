@@ -73,7 +73,7 @@ Super-index with brackets ``.^{(i)}``: ``i \in \{1,2,\ldots, n\}`` index for obs
 * *e.g.* ``y^{(i)}`` the i-th observation's label
 * ``\mathbf{x}^{(i)}`` the i-th observation's predictor vector
 
-Feature/predictor index ``j \in \{1,2,,\ldots, m\} ``
+Feature/predictor index ``j \in \{1,2,\ldots, m\} ``
 * ``m`` total number of features
 * *e.g.* ``\mathbf{x}^{(i)}_2``: the second entry/predictor/feature of ``i``-th observation vector
 
@@ -114,7 +114,7 @@ Scalars: normal letters
 # ╔═╡ 65f8b976-2151-447a-bdcf-8f0430d5757a
 md"""
 
-## What is regression ?
+## What is regression?
 
 """
 
@@ -147,7 +147,7 @@ linear_reg_normal_eq(X, y) = GLM.lm(X, y) |> coef
 
 # ╔═╡ 7ca631e2-aafa-4f3f-909b-ba73775ec8c4
 TwoColumn(md"""
-!!! information "Regression"
+!!! info "Regression"
 	_Supervised learning_ with _continuous_ targets ``y^{(i)} \in \mathbb{R}``
     * input feature ``\mathbf{x}^{(i)}``
     * target ``y^{(i)}``
@@ -475,7 +475,7 @@ $$\Large p(\boldsymbol{\beta}_1) = \mathcal N_{D}(\mathbf{m}_0^{\boldsymbol{\bet
 
 
 * ##### ``\mathbf{m}_0^{\boldsymbol{\beta}_1}=\mathbf{0}``
-  * the prior encourages the posterior shrinks towards zeros
+  * the prior encourages the posterior to shrink towards zero
 * ##### ``\mathbf{V}_0^{\boldsymbol{\beta}_1} = v_0 \mathbf{I}_D``,     
   * *e.g.``v_0=10^2``* to impose a vague non-informative prior 
 
@@ -493,7 +493,7 @@ md"""
 * ##### ``\sigma^2 >0`` is a positive real number
 
 
-#### A good choice is truncated real-valued distribution such as $\texttt{Half-Cauchy}$ 
+#### A good choice is a truncated real-valued distribution such as $\texttt{Half-Cauchy}$ 
 
 $$\Large p(\sigma^2) = \texttt{HalfCauchy}(s_0^{\sigma^2});$$ 
 
@@ -522,7 +522,7 @@ md"""
 TwoColumn(
     md"""
 
-    !!! infor "Bayesian linear regression"
+    !!! info "Bayesian linear regression"
     	```math
     	\begin{align}
     	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -694,7 +694,7 @@ end
 md"""
 ## Posterior update (Step 2)
 
-After observing the two observation ``\{x^{(1:2)}, y^{(1:2)}\}``
+After observing the two observations ``\{x^{(1:2)}, y^{(1:2)}\}``
 
 ```math
 \begin{bmatrix}\beta_0^{(i)}\\ \beta_1^{(i)}\end{bmatrix} \sim p\left(\begin{bmatrix}\beta_0\\ \beta_1\end{bmatrix}  \middle \vert \{x^{(1:2)}, y^{(1:2)}\} \right)
@@ -726,7 +726,7 @@ end
 # ╔═╡ ff93d036-18b5-4afc-94b9-e4ea15c37711
 md"""
 
-After observing the two observation ``\{x^{(1:3)}, y^{(1:3)}\}``
+After observing the three observations ``\{x^{(1:3)}, y^{(1:3)}\}``
 
 ```math
 \begin{bmatrix}\beta_0^{(i)}\\ \beta_1^{(i)}\end{bmatrix} \sim p\left(\begin{bmatrix}\beta_0\\ \beta_1\end{bmatrix}  \middle \vert \{x^{(1:3)}, y^{(1:3)}\} \right)
@@ -918,7 +918,7 @@ v_N^{-1} &=  v_0^{-1} + \tilde{v}^{-1}
 ```
 
 * ``m_N``: the posterior mean is a weighted average
-* ``v_N^{-1}``: the posterior precision is the sum of the precisons
+* ``v_N^{-1}``: the posterior precision is the sum of the precisions
 
 
 **Shrinkage** given ``m_0``, and if the prior precision ``v_0^{-1}`` is large
@@ -930,7 +930,7 @@ v_N^{-1} &=  v_0^{-1} + \tilde{v}^{-1}
 md"""
 
 
-## Demon on the shrinkage effects
+## Demo on the shrinkage effects
 
 If we impose a very strong prior on ``\boldsymbol{\beta}``:
 
@@ -942,7 +942,7 @@ p\left(\begin{bmatrix}\beta_0\\ \beta_1\end{bmatrix}\right) = \mathcal{N}\left (
 
 
 !!! question "Question"
-	What the posterior should look like?
+	What should the posterior look like?
 
 """
 
@@ -1056,7 +1056,7 @@ md"""
 * ``\texttt{HalfCauchy}`` distribution in `Julia`:
 
 ```julia
-truncated(Cauchy(0, s₀), lower=0)  # HalfCauchy distribution with mean 0 and scale s₀ 
+truncated(Cauchy(0, s₀), lower=0)  # HalfCauchy distribution with location 0 and scale s₀ 
 ```
 """
 
@@ -1149,9 +1149,9 @@ end
 # ╔═╡ 08f7be6d-fda9-4013-88f5-92f1b5d26336
 md"""
 
-* the posterior's means for the three unknowns are around $(round(b0; digits=2)) and $(round(b1; digits=2)), which are almost the same as the OLS estimators
+* the posterior's means for the two regression parameters are around $(round(b0; digits=2)) and $(round(b1; digits=2)), which are almost the same as the OLS estimators
 
-* which are expected since very weak-informative priors have been used.
+* which is expected since very weakly informative priors have been used.
 
 """
 
@@ -1366,7 +1366,7 @@ md"""
 
 ## Heterogeneous observation σ
 
-The bayesian approach offers great flexibility
+The Bayesian approach offers great flexibility
 
 """
 
@@ -1520,7 +1520,7 @@ summarystats(chain2) |> DataFrame
 md"""
 ## `generated_quantities()`
 
-**Analyse internel hidden values.** ``\sigma, \mu`` are of importance in evaluating the model:
+**Analyse internal hidden values.** ``\sigma, \mu`` are of importance in evaluating the model:
 
 ```math
 \sigma(\texttt{TV}) = \ln(1+ \exp(\gamma_0 +\gamma_1 \texttt{TV})).
@@ -1540,7 +1540,7 @@ p(\sigma|\texttt{TV}, \mathcal{D}),\;\; p(\mu|\texttt{TV}, \mathcal{D}).
 Their posterior distributions can be approximated based on posterior samples
 
 * ``\{\gamma_0^{(r)}, \gamma_1^{(r)}\}_{r=1}^R``, 
-* and ``\{\beta_0^{(r)},\beta_0^{(r)}\}_{r=1}^R`` respectively.
+* and ``\{\beta_0^{(r)},\beta_1^{(r)}\}_{r=1}^R`` respectively.
 
 
 """
@@ -1716,7 +1716,7 @@ The robust Bayesian regression model can be specified by replacing the Gaussian 
 
 
 
-!!! infor "Bayesian robust linear regression"
+!!! info "Bayesian robust linear regression"
 	```math
 	\begin{align}
 	\text{Priors: }\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -1851,7 +1851,7 @@ $\mathcal{N}(m_0^{\beta_0}=0, v_0^{\beta_0}= 10^2)$
 
 
 * the prior guess centres around ``0`` but with a great amount of uncertainty (large variance)
-* zero mean here encourages the posterior shrinks towards 0 """)
+* zero mean here encourages the posterior to shrink towards 0 """)
 
 # ╔═╡ cd46a015-027e-44cb-8e54-4ecb78ec998a
 Foldable("Why Cauchy?", md""" 

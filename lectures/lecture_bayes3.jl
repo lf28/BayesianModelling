@@ -87,7 +87,7 @@ md"""
 
 
 #### *Bayesian prediction*
-* ##### aims at computing posterior distribution
+* ##### aims at computing posterior predictive distribution
 
 ```math
 \Large p(\mathcal{D}_{pred}|\mathcal{D})
@@ -174,7 +174,7 @@ md"""
 
 ```math
 \Large
-\hat C \leftarrow \arg\max_c P(Y_1|C=\texttt{t})
+\hat C \leftarrow \arg\max_c P(Y_1=\texttt{t}|C=c)
 ```
 
 
@@ -421,7 +421,7 @@ md"""
 
 ##
 
-**Frequentist's prediction** is based on plug-in principle
+**Frequentist's prediction** is based on the plug-in principle
 
 The MLE is
 
@@ -467,14 +467,14 @@ md"""
 ```
 
 
-* ##### which is still a weighted average overall ``\theta``
+* ##### which is still a weighted average over all ``\theta``
 
 ```math
 \large 
 p(y_{N+1}=1 | \mathcal{D}) = \frac{a_N}{a_N + b_N} =\frac{a_0 + N_h}{a_0+b_0 + N}
 ```
 
-* very simple, add *one pseudo* counts to ``N_h`` and ``N_t``
+* very simple, add *one pseudo* count to ``N_h`` and ``N_t``
 
 
 ##### For our case, 
@@ -569,7 +569,7 @@ p(\mathcal D_{pred}|\mathcal D, \mathcal M) = \int p(\mathcal D_{pred} |\theta, 
 However, we can use simulation-based (Monte Carlo) methods to approximate the integration
 
 
-!!! information ""
+!!! info ""
 	Repeat the following many times:
 	
 	1. Draw one sample from the posterior (or the prior for prior predictive):
@@ -592,15 +592,15 @@ md"""
 For the coin guess example
 
 
-!!! warn ""
+!!! warning ""
 	Repeat the following many times:
 	
 	1. Draw one sample from the posterior (or the prior for prior predictive):
 
 	$$\tilde c \sim p(C|Y_1 = \texttt{t})$$
-	2. Conditioning on ``\tilde C=\hat{c}``, simulate pseudo observations: 
+	2. Conditioning on ``\tilde C=\tilde{c}``, simulate pseudo observations: 
 
-	$${y_2}\sim p(Y_2|C = \hat{c})$$
+	$${y_2}\sim p(Y_2|C = \tilde{c})$$
 
 """
 
@@ -702,7 +702,7 @@ md"""
 #### *For example*, **whether** 
 
 * ##### the prior (with its parameters) makes sense;
-* ##### the generative model as a whole (*i.e.* prior plus likelihood) match the observed data? 
+* ##### the generative model as a whole (*i.e.* prior plus likelihood) matches the observed data? 
 
 \
 
@@ -760,7 +760,7 @@ $$\Large \mathcal{D}^{(r)} \sim p(\mathcal D_{\textit{pred}}|\mathcal D, \mathca
   * note that ``\mathcal{D}^{(r)}`` should be of **the same size** as ``\mathcal{D}``
 
 
-##### _If_ the model is reasonable, then $$\mathcal{D}, \{D\}^{(r)}$$ should be similar
+##### _If_ the model is reasonable, then $$\mathcal{D}, \{\tilde{\mathcal{D}}^{(r)}\}$$ should be similar
 
 * or we should expect the generated pseudo data "agree with" the observed. 
 
@@ -793,14 +793,14 @@ $$\Large \mathcal{D}^{(r)} \sim p(\mathcal D_{pred}|\mathcal M), \;\; \text{for 
 
 
 * and the visual check based on the sample 
-* the check is called **prior predictive check
+* the check is called **prior predictive check**
 
 
 
 **Posterior predictive checks** 
 
 * checks both prior and likelihood model together
-* a hollistic check
+* a holistic check
 
 """
 

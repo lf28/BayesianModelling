@@ -134,7 +134,7 @@ julia> Pluto.run()
   * then check the notes below for further details.
 ```
 begin
-	using Pluto, StatsPlots
+	using Turing, StatsPlots
 end
 ```
 """
@@ -207,7 +207,7 @@ end
 
 
 * `for, while` loop: can be used to specify some repeated distribution assumptions, 
-  * convenient for `i.i.d` assumption for the observed the data
+  * convenient for `i.i.d` assumption for the observed data
 
 
 ```julia
@@ -274,7 +274,7 @@ md"""
 \theta \sim \texttt{Beta}(a_0, b_0);
 ```
 
-2. then a total 10 coin tosses are drawn from the coin with the bias ``\theta``. for ``n = 1,\ldots, 10``
+2. then a total of 10 coin tosses are drawn from the coin with the bias ``\theta``, for ``n = 1,\ldots, 10``
 
 ```math
 d_n \sim \texttt{Bernoulli}(\theta).
@@ -341,7 +341,7 @@ The first three arguments are
 * `model`: a Turing model 
 * `mcmc_algorithm`: 
   * Hamiltonian sampler: `HMC(0.05, 10)`; 
-  * No-U-Turn sampler: `NUTS()` (which automatically choose the step size and length)
+  * No-U-Turn sampler: `NUTS()` (which automatically chooses the step size and length)
 * `mc`: how many MCMC samples to draw, e.g. `3000`
 
 The optional arguments (specified after `;`) are
@@ -369,17 +369,17 @@ where
 
 # ╔═╡ d005c6e6-2f18-4466-aec3-97497b6b874e
 md"""
-## Demon
+## Demo
 """
 
 # ╔═╡ 139a1d54-b018-4de4-9a9f-ec9cf429b3a1
 md"""
 
-**Inference:** To make inference, we run a MCMC algorithm to sample from the posterior
+**Inference:** To make inference, we run an MCMC algorithm to sample from the posterior
 
 * all random variables specified with `~` (except the observed `data`) will be sampled in the MCMC algorithm
 
-* the following command can be used to draw 2000 samples with a HMC sampler.
+* the following command can be used to draw 2000 samples with an HMC sampler.
 """
 
 # ╔═╡ 7d13ddd9-fb5f-4843-b1d5-176d505acd57
@@ -436,7 +436,7 @@ md"""
 
 We can also check chain diagnostic statistics such as 
 * `rhat` ``\approx 0.99``; as a rule of thumb `rhat` should be smaller than 1.01
-* `ess` ``\approx 1920``; (essential sample size) signals efficiency of the sampler
+* `ess` ``\approx 1920``; (effective sample size) signals efficiency of the sampler
 
 Both statistics show the sampler has mixed well.
 """
@@ -481,7 +481,7 @@ end
 # ╔═╡ 8fbef2d5-9591-46fc-a35e-f44a0d492748
 md"""
 
-## [Auto-differentiation](https://turing.ml/dev/docs/using-turing/autodiff) backend
+## [Auto-differentiation](https://turinglang.org/docs/usage/automatic-differentiation/) backend
 """
 
 # ╔═╡ c8863691-ffdc-4629-b0b6-acd61d6d905f
@@ -492,11 +492,10 @@ Hamiltonian Monte Carlo (HMC) or No-U-Turn sampler (NUTS)
 * require the gradients of the target distribution
 
 
-Julia has a few auto-differentiation (AD) packages and `Turing` provide them as backends
+Julia has a few auto-differentiation (AD) packages and `Turing` provides them as backends
 - [ForwardDiff.jl](https://github.com/JuliaDiff/ForwardDiff.jl): forward-mode AD, the default backend
-- [Tracker.jl](https://github.com/FluxML/Tracker.jl): reverse-mode AD
-- [ReverseDiff.jl](https://github.com/JuliaDiff/ReverseDiff.jl): reverse-mode AD, has to be loaded explicitly (optional cache for some models)
-- [Zygote.jl](https://github.com/FluxML/Zygote.jl): reverse-mode AD, has to be loaded explicitly
+- [ReverseDiff.jl](https://github.com/JuliaDiff/ReverseDiff.jl): reverse-mode AD, has to be loaded explicitly (optional compiled tape for some models)
+- [Mooncake.jl](https://github.com/chalk-lab/Mooncake.jl): reverse-mode AD, has to be loaded explicitly
 """
 
 # ╔═╡ fefbf8e9-8920-4555-87bc-daf2e2a231f1
@@ -506,16 +505,16 @@ md"""
 By default, `Turing` uses `ForwardDiff`
 
 
-One can change the AD backend by 
+One can change the AD backend with the sampler's `adtype` keyword
 
 ```julia
-setadbackend(:forwarddiff)
-setadbackend(:reversediff) 
-setadbackend(:zygote)
+NUTS(; adtype=AutoForwardDiff())
+NUTS(; adtype=AutoReverseDiff())   # after using ReverseDiff
+NUTS(; adtype=AutoMooncake())      # after using Mooncake
 ```
 * as a rule of thumb, use forward-mode AD for models with few parameters (say less than 50) 
 
-* and reverse-mode AD (`Zygote.jl` is recommended) for models with many parameters. 
+* and reverse-mode AD (`Mooncake.jl` or `ReverseDiff.jl`) for models with many parameters. 
 
 """
 
@@ -530,7 +529,7 @@ md"""
 md"""
 
 !!! question "Seven scientist problem"
-	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (i.e. to have small observation variance ``\sigma^2``, and some of them to turn in wildly inaccurate answers (i.e. to have enormous measurement error). What is the unknown signal ``\mu``?
+	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (i.e. to have small observation variance ``\sigma^2``), and some of them to turn in wildly inaccurate answers (i.e. to have enormous measurement error). What is the unknown signal ``\mu``?
 
 	The seven measurements are:
 
@@ -660,13 +659,13 @@ Recall **prior predictive check** and **posterior predictive check** are used to
 * end-to-end model check
 
 The data simulation process is listed below:
-!!! information ""
+!!! info ""
 	Repeat the following many times:
 	
 	1. First draw one sample from the posterior (or the prior for prior predictive check): 
 	  
 	$$\tilde \theta \sim p(\theta|\mathcal D)$$
-	2. Second, conditioning on ``\tilde \theta``, simulates the pseudo observations: 
+	2. Second, conditioning on ``\tilde \theta``, simulate the pseudo observations: 
 	
 	$$\tilde{\mathcal D}\sim p(\mathcal D|\tilde{\theta})$$
 
@@ -684,7 +683,7 @@ When `Turing.jl` carries out the sampling algorithm
 
 To simulate data ``\mathcal D_{pred}`` by `Turing.jl` , one should carry out the following steps:
 1. create a data array with ``N`` `missing` elements, e.g. `D_missing = Vector{Union{Missing, Bool}}(undef, N)`
-2. initialise a `Turing` model with the missing data as an augment, e.g. `missing_model = turing_model(D_missing)`
+2. initialise a `Turing` model with the missing data as an argument, e.g. `missing_model = turing_model(D_missing)`
 3. use `predict(missing_model, chain)` to simulate predictive data
     * where `chain` should be a chain object (`VNChain`)
     * either posterior or prior chains depending on the check
@@ -737,7 +736,7 @@ end
 aside(tip(md"""Remember `cf_chain` is the posterior MCMC chain sampled earlier
 
 * for this case, it should contain 6000 simulated ``\mathcal D_{pred}`` (and each sample contains 10 tosses)
-* as `cf_chain` were simulated with 3 parallel chains and each chain with 2000 iterations
+* as `cf_chain` was simulated with 3 parallel chains and each chain with 2000 iterations
 """))
 
 # ╔═╡ 5b01a0b7-affd-465d-b9f1-422d76ce6dca
@@ -771,7 +770,7 @@ md"""
 
 ## Prior predictive check
 
-**Prior predictive check.**  one only needs to use a prior samples
+**Prior predictive check.**  one only needs to use prior samples
 
 * to sample from the prior distribution, one can use command like `sample(model, Prior(), 5000)`
 

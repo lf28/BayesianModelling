@@ -100,7 +100,7 @@ md"""
 #### A classic (i.i.d) statistical inference problem 
 
 > #### A coin 🪙 is tossed 10 times. 
-> * ##### the tossing results are recorded:  $\mathcal D=\{1, 1, 1, 0, 1, 0, 1, 1, 1, 0\}$; 
+> * ##### the tossing results are recorded:  $\mathcal D=\{1, 0, 0, 1, 1, 1, 1, 1, 1, 0\}$; 
 >   * ##### 7 out of 10 are heads
 > * ##### is the coin **fair**?
 
@@ -343,13 +343,13 @@ md"""
 
 ## Frequentist approach
 
-> #### **Frequentist** does **NOT** treat the unknown parameter ``\theta`` a random variable **but** something fixed yet unknown
+> #### **Frequentist** does **NOT** treat the unknown parameter ``\theta`` as a random variable **but** something fixed yet unknown
 
 * ##### Implication: frequentist has no prior ``P(\theta)`` nor posterior  ``P(\theta|\mathcal{D})``
 
 ## Frequentist approach
 
-> #### **Frequentist** does **NOT** treat the unknown parameter ``\theta`` a random variable **but** something fixed yet unknown
+> #### **Frequentist** does **NOT** treat the unknown parameter ``\theta`` as a random variable **but** something fixed yet unknown
 
 * ##### Implication: frequentist has no prior ``P(\theta)`` nor posterior  ``P(\theta|\mathcal{D})``
 
@@ -425,7 +425,7 @@ md"""
 
 
 
-##### Bayesian inference give you a more **direct answer** to the question
+##### Bayesian inference gives you a more **direct answer** to the question
 
 > "*In light of the observed data, what ``\theta`` is more credible, i.e. what is ``p(\theta|\mathcal D)``?*''
 
@@ -541,7 +541,7 @@ md"""
 
 
 * we will consider one seller first 
-* and then extend it to two seller
+* and then extend it to two sellers
 
 ## One seller problem
 """
@@ -576,7 +576,7 @@ end
 # ╔═╡ 19892f66-98e1-405e-abae-ffda46a546b1
 begin
     Nᴬ = 10
-    N⁺ = 7
+    N⁺ = 8
     like_plt_seller = Plots.plot(θs, θ -> ℓ_binom(N⁺, θ, Nᴬ), seriestype=:sticks, color=1, markershape=:circle, xlabel=L"θ", ylabel=L"p(𝒟|θ)", label="", title="Likelihood: "*L"P(\mathcal{D}|\theta)")
 end
 
@@ -584,15 +584,15 @@ end
 let
     gr()
     l = @layout [a b; c]
-    N⁺ = sum(𝒟)
-    Nᴬ = length(𝒟)
+    N⁺ = 8
+    Nᴬ = 10
     likes = ℓ_binom.(N⁺, θs, Nᴬ; logprob=false)
     posterior_dis = likes / sum(likes)
     post_plt = plot(θs, posterior_dis, seriestype=:sticks, markershape=:circle, label="", color=2, title="Posterior", xlabel=L"θ", ylabel=L"p(θ|𝒟)", legend=:outerright, size=(600, 500))
     plot!(post_plt, θs, posterior_dis, color=2, label="Posterior", fill=true, alpha=0.5)
     plot!(post_plt, θs, 1/length(θs) * ones(length(θs)), seriestype=:sticks, markershape=:circle, color=1, alpha=0.2, label="")
     plot!(post_plt, θs, 1/length(θs) * ones(length(θs)), color=1, label="Prior", fill=true, alpha=0.2)
-    like_plt = plot(θs, θ -> ℓ(θ, 𝒟), seriestype=:sticks, color=1, markershape=:circle, xlabel=L"θ", ylabel=L"P(\mathcal{D}|θ)", label="", title="Likelihood: "*L"P(\mathcal{D}|\theta)")
+    like_plt = plot(θs, θ -> ℓ_binom(N⁺, θ, Nᴬ), seriestype=:sticks, color=1, markershape=:circle, xlabel=L"θ", ylabel=L"P(\mathcal{D}|θ)", label="", title="Likelihood: "*L"P(\mathcal{D}|\theta)")
     plot(prior_plt_seller, like_plt, post_plt, layout=l)
 end
 
@@ -602,7 +602,7 @@ md"""
 ## Two resellers ?
 
 * The two unknowns: ``\theta_A,\theta_B``. 
-* The likelihood are the counts of "heads" (or positive reviews): ``\mathcal{D} = \{N_{A}^+, N_{B}^+\}``.
+* The data are the counts of "heads" (or positive reviews): ``\mathcal{D} = \{N_{A}^+, N_{B}^+\}``.
 
 
 
@@ -619,7 +619,7 @@ md"""
 We have assumed here
 
 * the two sellers' biases are independent 
-* the reviews counts are also independent 
+* the review counts are also independent 
 """
 
 # ╔═╡ 92e2e50b-bbce-4b4d-aad4-02e4f374b286
@@ -630,7 +630,7 @@ end
 
 # ╔═╡ 316db89e-0b73-4993-a778-5d3ff890e807
 md"""
-## Two reseller: likelihood ``p(\mathcal{D}|\theta_A, \theta_B)``
+## Two resellers: likelihood ``p(\mathcal{D}|\theta_A, \theta_B)``
 
 #### The two resellers' performance are assumed independent
 
@@ -650,7 +650,7 @@ p(\mathcal{D}|\theta_A, \theta_B) &= p(N_A^+|\theta_A, N_A=10) p(N_B^+|\theta_B,
 # ╔═╡ 2c6b9d29-1ab8-4b59-a867-1aecf27dc679
 md"""
 
-## Two reseller: posterior
+## Two resellers: posterior
 
 Find the posterior
 
@@ -746,7 +746,7 @@ md"""
 
 ## Lastly: answer the question
 
-#### #The question boils down to a posterior probability
+#### The question boils down to a posterior probability
 
 ```math
 \large P(\theta_A > \theta_B|\mathcal{D}).
@@ -897,7 +897,7 @@ md"""
 
 * Bayesian **credible interval** (c.f. confidence interval)
 
-* an interval that the encloses probability *e.g.* 90% of the posterior
+* an interval that encloses probability *e.g.* 90% of the posterior
 
 $$\large p(l \leq \theta \leq u|\mathcal D) = 90 \%.$$
 
@@ -917,7 +917,7 @@ One may choose a test say χ²-test with testing hypothesis
 >
 >  and 
 >
-> ``\mathcal{H}_1:``  A and B have different positive review rate
+> ``\mathcal{H}_1:``  A and B have different positive review rates
 
 * one then proceeds to compute the required statistic (with no obvious reasons why)
 
@@ -939,13 +939,13 @@ but rather
 
 
 !!! correct ""
-	if we did this experiment many times, and the two resellers had equal ratings, then p of the time you would find a value of χ2 more extreme than the one that calculated above.
+	if we did this experiment many times, and the two resellers had equal ratings, then p of the time you would find a value of χ2 more extreme than the one calculated above.
 
 
 And the response or interpretation does not really directly answer the original question we are interested in, *i.e.*
 
 !!! warning ""
-	Is A better B?
+	Is A better than B?
 
 """
 

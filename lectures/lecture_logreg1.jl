@@ -650,7 +650,7 @@ p(y_{test} |\mathbf{x}_{test}, \mathbf{y}, \mathbf{X})
 A weighted average of multiple predictions
 
 * ensemble method: democratic and balanced
-* we do not know the true ``\mathbf{w}``: we may as well just let every ``\mathbf{w} \in R^m`` to predict then take average
+* we do not know the true ``\mathbf{w}``: we may as well just let every ``\mathbf{w} \in R^m`` predict then take average
   * the average is weighted by ``p(\mathbf{w}|\mathbf{y}, \mathbf{X})``
 """
 
@@ -694,9 +694,9 @@ md"""
 ## Demonstration
 
 
-100 ``\mathbf{w}^{(m)}`` induced predictions (dash gray lines) are plotted below
+100 ``\mathbf{w}^{(m)}`` induced predictions (dashed gray lines) are plotted below
 
-Full Bayesian use all of them to make a prediction: **ensemble method**
+Full Bayesian uses all of them to make a prediction: **ensemble method**
 """
 
 # ╔═╡ 66e8bc6e-61dd-4b5d-8130-b96f03d92bf8
@@ -1107,7 +1107,7 @@ md"""
 
 ### MCMC - Bayesian inference on single neuron
 
-A basic Metropolis Hasting sampler which samples the following posterior
+A basic Metropolis Hastings sampler which samples the following posterior
 
 ```math
 \mathbf{w}^{(m)} \sim p(\mathbf{w}|\mathbf{X}, \mathbf{y})

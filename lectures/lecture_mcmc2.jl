@@ -75,7 +75,7 @@ md"""
 # ╔═╡ 716920e3-2c02-4da9-aa6b-8a51ba638dfa
 md"""
 
-## An benchmark example
+## A benchmark example
 """
 
 # ╔═╡ 24efefa9-c4e3-487f-a228-571fec271886
@@ -126,8 +126,8 @@ md"""
 
 ## Demo -- MH sampler
 An animation is listed below to demonstrate the MH algorithm with a proposal distribution ``\sigma^2_q = 1.0``, where
-* the ``{\color{red}\text{red dots}}`` dots are the rejected proposals
-* the ``{\color{green}\text{green dots}}`` dots are the MCMC samples (either accepted new proposals or stay-put old samples)
+* the ``{\color{red}\text{red dots}}`` are the rejected proposals
+* the ``{\color{green}\text{green dots}}`` are the MCMC samples (either accepted new proposals or stay-put old samples)
 """
 
 # ╔═╡ 5b3f3b8a-1cfa-4b32-9a20-1e1232549e78
@@ -308,7 +308,7 @@ md"""
 
 # ╔═╡ e0e4f50c-52c0-4261-abae-3cf0399e04e0
 md"""
-# MCMC diagonistics
+# MCMC diagnostics
 """
 
 # ╔═╡ 81ce6e4c-ef48-4a07-9133-4414867c2b29
@@ -322,7 +322,7 @@ Markov chain theory only provides us with a *theoretical guarantee*:
 
 * this is only a *theoretical guarantee*
 
-* in practice, we simulate chains at fixed lengths and inpect the chains to check convergence
+* in practice, we simulate chains at fixed lengths and inspect the chains to check convergence
 
 
 
@@ -330,7 +330,7 @@ Markov chain theory only provides us with a *theoretical guarantee*:
 
 ## MCMC diagnosis metrics
 
-The most commonly used metrics to check the performance of a cain are 
+The most commonly used metrics to check the performance of a chain are 
 
 * **$\hat R$ statistic**, and 
 * **effective sample size** (`ess`).
@@ -344,7 +344,7 @@ R̂ is a metric that measures
 * upon convergence, any segment of a chain, e.g. the first and last halves of the chain, or parallel chains, should be *similar to each other*. 
 
 
-* ``\hat R`` statistic, which is defined as the ratio of within-chain to between-chain variability, 
+* ``\hat R`` statistic, which compares the between-chain variability with the within-chain variability, 
   * closer to one, the better (converging)
 
 
@@ -446,7 +446,7 @@ $$p(\theta_1, \theta_2),$$
 * and the chain is currently at state ``(\theta_1^{(r)}, \theta_2^{(r)})``, 
 
 
-Gibbs sampling alternatively samples from their full conditionals in two steps:
+Gibbs sampling alternately samples from their full conditionals in two steps:
 
 * sample ``\theta_1^{(r+1)} \sim p(\theta_1|\theta_2^{(r)})``
 * sample ``\theta_2^{(r+1)} \sim p(\theta_2|\theta_1^{(r+1)})``
@@ -473,7 +473,7 @@ md"""
 # ╔═╡ 022b7068-de1b-4506-abf1-2289976f1597
 md"""
 
-!!! infor "Gibbs sampling"
+!!! info "Gibbs sampling"
 	0. Initialise ``\boldsymbol \theta^{(0)}=[\theta_1^{(0)},\theta_2^{(0)}, \ldots, \theta_D^{(0)} ]`` arbitrary
 	1. For ``r = 1,2,\ldots``:
 	   * sample dimension ``1``: 
@@ -498,7 +498,7 @@ The same applies to Gibbs sampling
 
 
 
-The zig-zag exploration scheme of Gibbs sampling can be slow for highly correlated sample space. 
+The zig-zag exploration scheme of Gibbs sampling can be slow for a highly correlated sample space. 
 
 
 For example, in our bi-variate Gaussian example
@@ -557,7 +557,7 @@ md"""
 md"""
 To understand the idea, let's consider a more complicated target distribution 
 
-* mixture of three Gaussians are with means ``[-4,0], [4,0],`` and ``[0,0]``, and the variances ``\begin{bmatrix} 2 & 1.5 \\ 1.5& 2\end{bmatrix}``, ``\begin{bmatrix} 2 & -1.5 \\ -1.5 & 2\end{bmatrix}`` and ``\begin{bmatrix} 2 & 0 \\ 0 & 2\end{bmatrix}``  
+* mixture of three Gaussians with means ``[-4,0], [4,0],`` and ``[0,0]``, and the variances ``\begin{bmatrix} 2 & 1.5 \\ 1.5& 2\end{bmatrix}``, ``\begin{bmatrix} 2 & -1.5 \\ -1.5 & 2\end{bmatrix}`` and ``\begin{bmatrix} 2 & 0 \\ 0 & 2\end{bmatrix}``  
 
 * the contour and surface of the target distribution are plotted below for reference. 
 """
@@ -600,7 +600,7 @@ begin
 end
 
 # ╔═╡ c9fa60c5-f216-4eb9-b052-b3472e551bdf
-Foldable("Julia code for the target distribution and visualisation.", md"By using Julia's `Distributions.jl` and `ForwardDiff.jl`, we can formulate the density and its corresponding gradient function as following:
+Foldable("Julia code for the target distribution and visualisation.", md"By using Julia's `Distributions.jl` and `ForwardDiff.jl`, we can formulate the density and its corresponding gradient function as follows:
 
 ```julia
 d1 = MvNormal([-4, 0], [2 1.5; 1.5 2])
@@ -614,7 +614,7 @@ d = MixtureModel([d1, d2, d3])
 ∇ℓ(x) = ForwardDiff.gradient(ℓ, x)
 ```
 
-The contour and surface of the targe distribution can be plotted easily via
+The contour and surface of the target distribution can be plotted easily via
 
 ```julia
 contour(-9:0.1:9, -6:0.1:6, (x,y) -> pdf(d, [x,y]), legend=false, ratio=1, xlim =[-9,9], ylim=[-6,6])
@@ -629,7 +629,7 @@ md"""
 A very useful metaphor to understand the Hamiltonian sampler is to 
 
 
-* **imagine a hockey pluck sliding over a surface of the negative target distribution without friction**
+* **imagine a hockey puck sliding over a surface of the negative target distribution without friction**
 
 * the surface is formed by the negative target density 
 
@@ -645,10 +645,10 @@ md"""
 At each iteration, 
 
 
-* a random initial force (usually drawn from a Gaussian) is applied to the pluck
-* the pluck then slides in the landscape to reach the next state
+* a random initial force (usually drawn from a Gaussian) is applied to the puck
+* the puck then slides in the landscape to reach the next state
 
-A numerical algorithm called *Leapfrog* integration is used to simulate the movement of the pluck 
+A numerical algorithm called *Leapfrog* integration is used to simulate the movement of the puck 
 
 
 In particular, the trajectory is simulated by ``T`` steps with length ``\epsilon``
@@ -657,14 +657,14 @@ In particular, the trajectory is simulated by ``T`` steps with length ``\epsilon
 * ``T``: total number of steps taken to form the whole trajectory
 
 
-Therefore, the total length of the pluck's movement is proportional to ``\epsilon \times T``.
+Therefore, the total length of the puck's movement is proportional to ``\epsilon \times T``.
 
 ## Demonstration
 
 10 independent HMC proposals are simulated from an initial location at ``[0, 2.5]`` by the *Leapfrog* algorithm:
 
-* 10 different random forces were applied to the pluck
-* the plank follows the law of physics to explore the landscape (note how the plucks move around the target's distribution)
+* 10 different random forces were applied to the puck
+* the puck follows the law of physics to explore the landscape (note how the pucks move around the target's distribution)
 
 """
 
@@ -677,7 +677,7 @@ It is important to observe that
 """
 
 # ╔═╡ d037451e-9ece-4f20-963f-b58eaa022c0a
-md"""We have only illustrated the intuition behind HMC method. Keen readers should read references such as [^3] for further details about Hamiltonian MC methods."""
+md"""We have only illustrated the intuition behind the HMC method. Keen readers should read references such as [^3] for further details about Hamiltonian MC methods."""
 
 # ╔═╡ 39e5d60e-dedf-4107-936f-b80158c62e4d
 md"""
@@ -694,7 +694,7 @@ md"""
 
 
 the **HMC** is simulated with the following tuning parameters
-* ``\epsilon=0.1``: each Hamiltonian's step size of the proposal; the larger ``\epsilon`` is, the proposed trajectory is further
+* ``\epsilon=0.1``: each Hamiltonian's step size of the proposal; the larger ``\epsilon`` is, the further the proposed trajectory is
 * `Trange = [10, 50]`: the number of steps to take for each proposal, a random number between 10 and 50; 
 """
 
@@ -729,17 +729,17 @@ md"""
 
 HMC still needs tuning parameters ``T`` and ``\epsilon``
 
-* No-U-Turn (NUT) sampler is an extension that automatically turns the hyperparameters
+* No-U-Turn sampler (NUTS) is an extension that automatically tunes the hyperparameters
 * the go-to sampler nowadays
 
 
-However, HMC and NUTs both require **gradients**
+However, HMC and NUTS both require **gradients**
 
 * the target distribution needs to be differentiable 
 
 * which may not be the case for discrete random variables
 
-* solution: compose MH and NUTs with Gibbs scheme
+* solution: compose MH and NUTS with Gibbs scheme
 
 
 """
@@ -755,7 +755,7 @@ Some important concepts/terminologies about MCMC are summarised below:
 * **warm-up** (or **burn-in**): refers to the initial chunk of MCMC samples that are not representative of the target distribution; the burn-in samples should be discarded
 * **mix well**: the chain has explored the target distribution well and reached equilibrium
 * **`ess`**: effective sample size; how many independent samples are contained in a dependent chain; the larger the better
-* **`R` statistic**: a statistic to diagnose a chain; as a rule of thumb, a good chain should have an `R` statistic less than 1.01
+* **``\hat R`` statistic** (`rhat`): a statistic to diagnose a chain; as a rule of thumb, a good chain should have an ``\hat R`` statistic less than 1.01
 
 
 
@@ -767,10 +767,6 @@ md"""
 
 ## Notes
 
-[^1]: This is a contrived question to illustrate the idea of MH algorithm. We do not need to run any algorithm to generate samples from a deterministic die. The sample should be all threes.
-
-[^2]: It depends on how ``\tfrac{0}{0}`` is defined. We have assumed it is zero or `NaN` here. 
-
 [^3]: [Neal, Radford M. "MCMC using Hamiltonian dynamics." Handbook of markov chain monte carlo 2.11 (2011): 2.](https://arxiv.org/pdf/1206.1901.pdf)  
 """
 
@@ -780,7 +776,7 @@ md"""
 """
 
 # ╔═╡ ca2662a9-2754-45c1-9ce8-5b8599eef240
-md"**Juia code used for this chapter**"
+md"**Julia code used for this chapter**"
 
 # ╔═╡ 9375f800-7c4b-4cae-b263-f17198b04011
 md"""

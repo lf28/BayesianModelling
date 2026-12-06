@@ -584,7 +584,7 @@ As discussed before, when it comes to prediction at a new testing input location
 
 ```math
 \begin{align}
-p(\mu_\ast |\mathbf{x}_\ast, \mathcal{D}) &= \int p(\mu_\ast|\boldsymbol{\beta}, \mathbf{x}_\ast)p(\boldsymbol{\beta}|\mathcal{D}) \mathrm{d}\boldsymbol{\beta}\\
+\mathbb{E}[\mu_\ast |\mathbf{x}_\ast, \mathcal{D}] &= \int \mathbb{E}[\mu_\ast|\boldsymbol{\beta}, \mathbf{x}_\ast]\, p(\boldsymbol{\beta}|\mathcal{D}) \mathrm{d}\boldsymbol{\beta}\\
 &= \int {\boldsymbol{\phi}_\ast}^\top \boldsymbol{\beta}\cdot p(\boldsymbol{\beta}|\mathcal{D}) \mathrm{d}\boldsymbol{\beta}\\
 &\approx \frac{1}{R} \sum_{r=1}^R \boldsymbol{\phi}_\ast^\top \boldsymbol{\beta}^{(r)},
 \end{align}

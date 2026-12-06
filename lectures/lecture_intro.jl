@@ -229,7 +229,7 @@ md"""
 	##### Someone **coughed** in our class. What is the chance he/she has got **cancer**?
 
 * the chance is probably low
-* if agree, you might have already *implicitly* applied Bayesian inference
+* if you agree, you might have already *implicitly* applied Bayesian inference
 """
 
 # ╔═╡ 8bf95702-90ac-4b3c-a027-e1b673359a60
@@ -336,7 +336,7 @@ md"""
 > #### How *Bayesian inference* handles the above problems in a **uniform** procedure
 > * **reasonable** inference results emerge automatically without ad hoc remedies
 
-## What is Bayesian procedure (a preview)?
+## What is the Bayesian procedure (a preview)?
 
 !!! tip "Bayesian procedure"
 	#### In a nutshell, the Bayesian inference procedure has two stages
@@ -396,7 +396,7 @@ md"""
 ## Probability distributions
 
 
-##### Random variables' uncertainties is quantified by **probability distributions**
+##### Random variables' uncertainties are quantified by **probability distributions**
 
 $$\large P(X=x) \geq 0, \forall x\;\; \text{and}\;\; \sum_x{P(X=x)}=1$$
 * non-negative and sum to one
@@ -448,7 +448,7 @@ md"""
 
 #### *Continuous random variable*: ``\mathcal A`` is continuous, *e.g.* ``\mathcal A = [0,1], \mathcal A= (-\infty , +\infty)``
   * ``p:`` *probability density function (p.d.f)* satisfies (smaller case ``p``)
-    * ``\large p(x) > 0``
+    * ``\large p(x) \geq 0``
     * ``\large \int_{x\in \mathcal A} p(x) \mathrm{d}x=1``
   * *e.g.* Gaussian, Beta distributions
 """
@@ -457,7 +457,7 @@ md"""
 md"""
 
 
-| Variable kind | Discrete or continous| Target space ``\mathcal A`` |
+| Variable kind | Discrete or continuous| Target space ``\mathcal A`` |
 | :---|:---|:---|
 | Toss of a coin | Discrete | ``\{0,1\}`` |
 | Roll of a die | Discrete |``\{1,2,\ldots, 6\}`` |
@@ -615,7 +615,7 @@ $\Large X_1, X_2, \ldots, X_n$
 \large\begin{equation} P(X_1= x_1, X_2=x_2,\ldots, X_n= x_n) = P(x_1, x_2, \ldots, x_n) \end{equation} 
 ```
 
-* Must still statisfy
+* Must still satisfy
 
 $\large P(x_1, x_2, \ldots, x_n) \geq 0\;\; \text{and}\;\;  \sum_{x_1, x_2, \ldots, x_n} P(x_1, x_2, \ldots, x_n) =1$ 
 
@@ -682,7 +682,7 @@ md"""
 
 $$\large P(X_1) = \sum_{x_2}P(X_1, X_2=x_2);\;\; P(X_2) = \sum_{x_1}P(X_1=x_1, X_2),$$
 
-* ``P(X_1), P(X_2)`` are called **marginal probability distribution**
+* ``P(X_1), P(X_2)`` are called **marginal probability distributions**
 
 """
 
@@ -762,7 +762,7 @@ md"""
 
 * ##### note the **Evidence** is the sum of the numerator 
 
-* ##### it serves the purpose of **normalising constant** such that the posterior sum to 1
+* ##### it serves the purpose of **normalising constant** such that the posterior sums to 1
 
 ```math
 \large
@@ -843,7 +843,7 @@ $$\begin{align}P(h|\texttt{cough}) &= \frac{P(h) P(\texttt{cough}|h)}{P(\texttt{
 
   $$\begin{align}
   P(\texttt{cough}) &= \sum_{h\in \mathcal{A}_H} P(h) P(\texttt{cough}|h) \\&= 0.8 \times 0.05 + 0.18 \times 0.85 + 0.02 \times 0.9 = 0.211\end{align}$$
-  is a **normalising constant**: it normalises ``\text{prior} \times \text{likelihood}`` such that the posterior becomes a valid distribution (*i.e.* sum to one)
+  is a **normalising constant**: it normalises ``\text{prior} \times \text{likelihood}`` such that the posterior becomes a valid distribution (*i.e.* sums to one)
 
 $$P(h|\texttt{cough}) \approx \begin{cases} 0.19 & h=\texttt{healthy} \\
 0.725 & h=\texttt{cold}\\ 
@@ -918,10 +918,10 @@ md"""
 \hat{h}_{\text{ML}} \leftarrow \arg\max_{h} P(\mathcal D|h)
 ```
 
-* "``\arg\max``": find the variable ``h`` that maximise ``P(\mathcal D|h)``
+* "``\arg\max``": find the variable ``h`` that maximises ``P(\mathcal D|h)``
 * ``\hat h_{\text{ML}}`` is called **maximum likelihood estimator**
-* do not involve prior
-* but it suffers *overfiting*!
+* does not involve prior
+* but it suffers *overfitting*!
 
 
 $(begin
@@ -1016,7 +1016,7 @@ md"""
 ## Forward generative modelling (cont.)*
 
 
-$$\large P(\mathcal D|S) = \underbrace{\prod_{i=1}^S P(d_i|p_1 =0.5)}_{\text{fair coin}} \underbrace{\prod_{j=S+1}^N P(d_j|p_2 = 0.2)}_{\text{bent coin}};$$ 
+$$\large P(\mathcal D|S) = \underbrace{\prod_{i=1}^S P(d_i|p_1 =0.5)}_{\text{fair coin}} \underbrace{\prod_{j=S+1}^n P(d_j|p_2 = 0.2)}_{\text{bent coin}};$$ 
 
 
 
@@ -1142,7 +1142,7 @@ md"""
 
 ## Independence
 
-#### Random variable $X,Y$ are **independent**, if 
+#### Random variables $X,Y$ are **independent**, if 
 
 $$\Large \forall x,y : P(x,y) = P(x)P(y)$$
 
@@ -1253,7 +1253,7 @@ end
 md"""
 ## Independence: genuine coin toss
 
-> #### Which squence is a genuine **independent** coin tosses?
+> #### Which sequence is genuine **independent** coin tosses?
 
 #### **Sequence 1**
 
@@ -1356,7 +1356,7 @@ md"""
 #### ``X`` is conditionally independent of ``Y`` given ``Z``, if and only if 
 
 
-$$\Large \forall x,y,z: P(x,y|z) = P(x|z)p(y|z)$$
+$$\Large \forall x,y,z: P(x,y|z) = P(x|z)P(y|z)$$
 
 #### or equivalently (**more useful**), if and only if 
 
@@ -1449,14 +1449,14 @@ $$\large P(\text{Umbrella}|\cancel{\text{Traffic}}, {\text{Rain}}) = P(\text{Umb
 # ╔═╡ 7ac35147-4c3d-421e-ba42-6e6e1325584f
 md"""
 
-## More example -- coin guess
+## More examples -- coin guess
 """
 
 # ╔═╡ c31706a2-cb86-4fe2-9d64-a1d09490792c
 md"""
 
 
-> ##### Two coins (with biases ``0.5`` and ``0.99`` respectively) in an urn
+> ##### Two coins (with biases ``0.5`` and ``0.01`` respectively) in an urn
 > * ######  randomly pick one and toss it 3 times 
 
 
@@ -1479,7 +1479,7 @@ P(Y_1, Y_2, Y_3|C) = P(Y_1|C)P(Y_2|C)P(Y_3|C)
 md"""
 ## Probabilistic graphical models
 
-#### What is Probabilistic graphical models (PGMs)
+#### What are Probabilistic graphical models (PGMs)
 > ##### Graphical representation of a probabilistic model
 
 * or joint distribution
@@ -1500,7 +1500,7 @@ md"""
 
 ## Digress: directed graphs
 
-#### A **directed** graph is a a graph with **directed** edges
+#### A **directed** graph is a graph with **directed** edges
   * direction matters: $(X, Y)$ are not the same as $(Y, X)$
   * good for **asymmetric relationship**: 
     * e.g. parent-to-child relationship (the reverse is not true)
@@ -1642,7 +1642,7 @@ md"""
 md"""
 
 
-> ##### Two coins (with biases ``0.5`` and ``0.99`` respectively) in an urn
+> ##### Two coins (with biases ``0.5`` and ``0.01`` respectively) in an urn
 > * ######  randomly pick one and toss it 3 times 
 
 
@@ -1668,7 +1668,7 @@ Observation ``Y_i``: $P(Y_i|C)$
 | 1  | 0.5 | 0.5 |
 | 2  | 0.01 | 0.99 |
 
-* each row is a valid conditional distributions 
+* each row is a valid conditional distribution 
 
 
 """
@@ -1698,7 +1698,7 @@ md"""
 * ##### chain pattern
 * ##### collider pattern
 
-> ##### All probabilistic graphical models are **composition** of the three patterns
+> ##### All probabilistic graphical models are **compositions** of the three patterns
 
 
 
@@ -1930,7 +1930,7 @@ md"""
 
 
 !!! example "Example (location vs food)"
-	Why food served at restaurants at **touristy locations** are usually **bad**?
+	Why food served at restaurants at **touristy locations** is usually **bad**?
 
 
 
@@ -1961,9 +1961,9 @@ TwoColumn(md"""
 \
 
 !!! example "Example (skills vs attractiveness)"
-	Why **attractive** actors/actress are usually **not very skilled** ?
+	Why **attractive** actors/actresses are usually **not very skilled** ?
 
-	or the opposite: **skilled** actors/actress usually not necessarily **attractive**
+	or the opposite: **skilled** actors/actresses usually not necessarily **attractive**
 """, html"""<center><img src="https://64.media.tumblr.com/3cd8403e2a6de029e2fdc36aafb1abb5/d40ea27e49d8dcd9-ee/s400x600/a6131fa863fa20887f4c1c2282737020ab2d64d7.gif" width = "300"/></center>""")
 
 # ╔═╡ 3b488fba-d5df-4c8e-9d68-03c958a8244c

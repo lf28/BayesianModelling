@@ -68,7 +68,7 @@ md"""
 ##### Bayesian inference of Bernoulli model
 
 
-A coin with a unknown bias ``\theta`` was tossed 30 times and the tossing results are recorded and stored in `coin_flip_data`. Use Bayesian inference to infer the unknown bias $\theta$.
+A coin with an unknown bias ``\theta`` was tossed 30 times and the tossing results are recorded and stored in `coin_flip_data`. Use Bayesian inference to infer the unknown bias $\theta$.
 """
 
 # ╔═╡ 7df2e2fa-f9bd-49bb-9c24-bf042a392651
@@ -122,7 +122,7 @@ Foldable("Solution",
 		 
 md"""
 
-Since the prior is conjugate, the posterior can be computed as count update,
+Since the prior is conjugate, the posterior can be computed as a count update,
 
 ```math
 p(\theta|\mathcal{D}) = \texttt{Beta}(a_n, b_n)
@@ -179,7 +179,7 @@ begin
 end
 ```
 		 		 
-To draw samples from the posterior, we are going to use `sample` method. 
+To draw samples from the posterior, we are going to use the `sample` method. 
 * The first argument is the Bayesian probabilistic model with the observation `coin_flipping(coin_flip_data)`
 * `NUTS()` is the sampler we are going to use
 * and we are going to simulate 4 chains each with 5000 samples. To speed it up, we use multi-threading.
@@ -229,7 +229,7 @@ end
 ```
 
 * here, we create a new model with a new dataset `coin_flipping(coin_flip_data2)`
-* then we plot the old and new density plots of the posterior; you should find the second posterior is more confident (with a small variance); as we have more dataset for the second case. The posterior modes are both close to the ground truth 0.25.	 
+* then we plot the old and new density plots of the posterior; you should find the second posterior is more confident (with a small variance); as we have more data for the second case. The posterior modes are both close to the ground truth 0.25.	 
 """)
 
 # ╔═╡ 44447401-0673-407d-8d3c-78ba55341d2a
@@ -237,19 +237,19 @@ md"""
 ## Question 2
 ##### Bayesian inference of i.i.d. Gaussian
 
-In this question, we are going to infer a Gaussian distribution's mean and variance. The likelihood model is a simple i.i.d 
+In this question, we are going to infer a Gaussian distribution's mean and variance. The likelihood model is a simple i.i.d. 
 
 ```math
-x^{(i)} \sim \mathcal{N}(\mu, \sigma^2);\; i = 1,2\ldots, 100
+x^{(i)} \sim \mathcal{N}(\mu, \sigma^2);\; i = 1,2\ldots, 200
 ```
 * the data is stored in `data_q2`
-* the ground true ``\mu= - \pi``, and the true variance ``\sigma^2 = \pi``
+* the ground truth ``\mu= - \pi``, and the true variance ``\sigma^2 = \pi``
 """
 
 # ╔═╡ b9f4ca5f-cd13-4eda-8e3a-f547feef563e
 begin
 	Random.seed!(1111)
-	trueμ = -π ## the true mean is 2.5
+	trueμ = -π ## the true mean is -π
 	trueσ2 = π ## the true variance is 3.1415...
 	data_q2 = rand(Normal(trueμ, sqrt(trueσ2)), 2_00)
 end
@@ -264,7 +264,7 @@ end)
 md"""
 
 * ##### Task 1, assume the following prior for the unknown parameters $\mu$ and ``\sigma^2``; and implement the corresponding model in `Turing`
-  $$p(\mu)=\mathcal{N}(0, v_0);\;\; \sigma^2 = \mathcal{IG}(a_0, b_0)$$
+  $$p(\mu)=\mathcal{N}(0, v_0);\;\; p(\sigma^2) = \mathcal{IG}(a_0, b_0)$$
 
   * where ``v_0= 10^2, a_0=1, b_0=1``
 """
@@ -323,7 +323,7 @@ md"""
 
 Recall the seven scientist problem
 !!! question "Seven scientist problem"
-	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (*i.e.* to have small observation variance ``\sigma^2``, and some of them to turn in wildly inaccurate answers (*i.e.* to have enormous measurement error). What is the unknown signal ``\mu``?
+	[*The question is adapted from [^1]*] Seven scientists (A, B, C, D, E, F, G) with widely-differing experimental skills measure some signal ``\mu``. You expect some of them to do accurate work (*i.e.* to have small observation variance ``\sigma^2``), and some of them to turn in wildly inaccurate answers (*i.e.* to have enormous measurement error). What is the unknown signal ``\mu``?
 
 	The seven measurements are:
 
@@ -359,7 +359,7 @@ md"""
 
 * ###### Create a Bayesian model for this problem
   * what are the random variables?
-  * what is the data-generating process
+  * what is the data-generating process?
   * draw the corresponding directed graphical model
 
 """
@@ -367,7 +367,7 @@ md"""
 # ╔═╡ 90afa2dd-75f3-4ef8-80d4-d253729d8993
 Foldable("Solution", md"""
 
-The unknowns are the true signal $\mu$ and two variances $\sigma_1^2$ and $\sigma_2^2$, where the variance indicate different skill level, higher the variance, the worse the measurement skill. 
+The unknowns are the true signal $\mu$ and two variances $\sigma_1^2$ and $\sigma_2^2$, where the variances indicate different skill levels, the higher the variance, the worse the measurement skill. 
 
 The prior
 ```math
@@ -410,7 +410,7 @@ begin
 	@model function seven_scientist(data; m₀=0, v₀=10_000, a₀ = .5, b₀ =.5)
 		# prior for μ
 		μ ~ Normal(m₀, sqrt(v₀))
-		# prior for the two precisions
+		# prior for the two variances
 		σ₁2 ~ InverseGamma(a₀, b₀)
 		σ₂2 ~ InverseGamma(a₀, b₀)
 		σ₁ = sqrt(σ₁2)
@@ -596,7 +596,7 @@ md"""
 
 ## Question 5 (Bayesian linear regression)
 
-##### Bayesian linear regression on real world dataset
+##### Bayesian linear regression on a real-world dataset
 """
 
 # ╔═╡ d0314449-12da-432f-9af8-5d2fd453c192

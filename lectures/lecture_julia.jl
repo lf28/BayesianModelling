@@ -78,7 +78,7 @@ Julia's syntax is very math-like
 
 In this course, we are going to use Julia
 
-* Bayesian modelling concepts transcends the language
+* Bayesian modelling concepts transcend the language
 * programming helps you understand
 """
 
@@ -101,7 +101,7 @@ md"""## Interact with `Julia`
 """
 
 # ╔═╡ b145ea5b-9fc0-4a57-b41b-ad8c825eaccc
-md"""There are many different ways to interact with Julia. For example: the interactive command line interface REPL (read-eval-print loop) .
+md"""There are many different ways to interact with Julia. For example: the interactive command line interface REPL (read-eval-print loop).
 """
 
 # ╔═╡ de6fc3a6-78dc-489a-8ac3-3642e0760d6a
@@ -138,7 +138,7 @@ md"""
 md"""
 ## Other interaction options
 
-* Integrated development environments (IDE)s, which are particularly useful for large-scale developments. [VS Code](https://code.visualstudio.com/docs/languages/julia) is recommended.
+* Integrated development environments (IDEs), which are particularly useful for large-scale developments. [VS Code](https://code.visualstudio.com/docs/languages/julia) is recommended.
 * and [Jupyter-notebook](https://github.com/JuliaLang/IJulia.jl).
 
 """
@@ -204,7 +204,7 @@ julia> Pluto.run()
 
 Some worth-noting features of Pluto are:
 * To use add-on packages, one only needs to add `using package_name` directly without using `pkg` 
-  * For example, to use package `Distributions.jl` (no matter it has been installed or not), one simply add `using Distributions` in a cell:
+  * For example, to use package `Distributions.jl` (no matter whether it has been installed or not), one simply adds `using Distributions` in a cell:
 
   
 """
@@ -212,8 +212,8 @@ Some worth-noting features of Pluto are:
 # ╔═╡ b4116a6d-8687-4ef6-9a8b-d6edfc22049a
 md"""
 
-* Pluto does all the package maintenance behind the scene 
-  * it manage a local environment for each notebook
+* Pluto does all the package maintenance behind the scenes 
+  * it manages a local environment for each notebook
 
 """
 
@@ -342,7 +342,7 @@ md"""
 
 ## Assignment `=`
 
-Variables assignments are done with the"`=`" operator
+Variable assignments are done with the "`=`" operator
 * Variable names can be Unicode, 
 * Greek letters are widely used; for example, α: type `\alpha` + `tab`
 """
@@ -371,7 +371,7 @@ Some other useful operations include
 * `abs`: absolute value
 * `sign`: is ``|x|/x`` except at ``x=0``
 * `floor, ceil`: flooring or ceiling of a floating number
-* `max(a,b), min(a,b)`: returns the greater or smaller betwee `a` and `b`
+* `max(a,b), min(a,b)`: returns the greater or smaller between `a` and `b`
 * `maximum(xs), minimum(xs)`: the largest or smallest of the input array
 
 Check [the user manual](https://docs.julialang.org/en/v1/manual/mathematical-operations/) for a more detailed list of built-in operations.
@@ -388,7 +388,7 @@ md"""
 
 ## Getting help within Pluto
 
-!!! information "Getting help within Pluto"
+!!! info "Getting help within Pluto"
 	If you want to know more about a specific function, simply type `? function_name` in a cell. 
 
 	Try typing `?sign` in a cell and see the live document section.
@@ -424,7 +424,7 @@ To create a sequence of numbers with some fixed gap:
 * `a:b` or `a:h:b`: which create a sequence of numbers starting with `a` and ending with `b` inclusive and the gap is `h` ;
 * `range(a,b,length=n)`: offers an alternative way to produce `n` values between `a` and `b`;
 
-* both above returns interators; use `collect()` if you want an array
+* both above return iterators; use `collect()` if you want an array
 """
 
 # ╔═╡ 82b73754-f164-4bc0-82d9-fd0311a59919
@@ -440,7 +440,7 @@ md"""
 
 ## Array/Vector declaration
 
-For example, to create an array of 10 integers of uninitialised values:
+For example, to create an array of 20 floating-point numbers of uninitialised values:
 """
 
 # ╔═╡ 5c15f435-8ea6-446e-a27d-3270b463f681
@@ -466,7 +466,7 @@ md"""
 """
 
 # ╔═╡ d78b7c17-1f6d-424c-aeed-e35a9d3db49e
-md"To create matrix
+md"To create the matrix
 
 ```math
 \begin{bmatrix} 1 & 2 \\ 3 & 4\end{bmatrix},
@@ -479,7 +479,7 @@ one has the following options:
 
 # ╔═╡ 6950f0da-d61a-465b-aaaf-8a802f50452a
 md"""
-Where `vcat` and `hcat` concatenate the inputs horizontally (or vertically), also note
+Where `hcat` and `vcat` concatenate the inputs horizontally (or vertically), also note
 * `[1,3]` is a column vector
 * while `[1 2]` is a row vector
 """
@@ -517,7 +517,7 @@ md"""
 * `A'`: matrix transpose: ``A^{\top}``
 * `A + B`: matrix addition or subtraction (`-`)
 * `A * B`: matrix multiplication
-* `A^(-1)` or `inv(A)`: inverse a matrix ``A^{-1}``
+* `A^(-1)` or `inv(A)`: invert a matrix ``A^{-1}``
 """
 
 # ╔═╡ 52a6e45f-b458-463a-95b8-0f8a184ce171
@@ -554,7 +554,7 @@ But the most convenient way is by **broadcasting**
 # ╔═╡ 8548c4cb-9e9b-4ca7-bd4e-97e16058606d
 let
 	xs = -2π : 0.1 : 2π
-	cos.(xs)
+	sin.(xs)
 end
 
 # ╔═╡ c2ee8d41-eec8-43ad-b4c0-2f859ad03b93
@@ -565,7 +565,7 @@ Broadcasting also works: `*`, `+`, `^`, `==` etc
 * just add a `.`
 
 
-`xs .^2` and `xs .* xs` both square array `xs` element-wisely
+`xs .^2` and `xs .* xs` both square array `xs` element-wise
 """
 
 # ╔═╡ c195aa69-89f6-4417-b602-67922a76b87a
@@ -696,16 +696,16 @@ md"""
 `Julia` provides very easy-to-use plotting methods to visualise functions 
 
 
-To plot a function, one should first import `Plots` package.
+To plot a function, one should first import the `Plots` package.
 """
 
 # ╔═╡ f38cf720-5346-4590-b466-c42c86fe1555
-md"For example, to visualise the `sin` function between ``-3\pi`` to ``3\pi``"
+md"For example, to visualise the `sin` function between ``-3\pi`` and ``3\pi``"
 
 # ╔═╡ b6637bc1-a63c-44cc-bf57-ae2c7252e176
 begin
-	plot(sin, label="sin(x)", legend=:topright, linewidth=2)
-	plot!(cos, label="cos(x)", legend=:topright, linewidth=2)
+	plot(sin, -3π, 3π, label="sin(x)", legend=:topright, linewidth=2)
+	plot!(cos, -3π, 3π, label="cos(x)", legend=:topright, linewidth=2)
 end
 
 # ╔═╡ 9d25c7c8-252c-4998-9d7c-f93be58ec671
@@ -808,8 +808,8 @@ rand(Normal(0,10), 100)
 let
 	dist = Normal(-5, 10)
 	gaussian_draws = rand(dist, 1000)
-	plot(gaussian_draws, st=:hist, nbins=30, normed=true, label=L"x\sim \mathcal{N}(0,1)")
-	plot!(dist, lw=2, fill=(0, 0.5), c=1, label=L"\mathcal{N}(0,1)")
+	plot(gaussian_draws, st=:hist, nbins=30, normed=true, label=L"x\sim \mathcal{N}(-5,10^2)")
+	plot!(dist, lw=2, fill=(0, 0.5), c=1, label=L"\mathcal{N}(-5,10^2)")
 end
 
 # ╔═╡ fcdfed67-380d-4b11-8881-2575df2008b0
@@ -819,12 +819,12 @@ md"""
 [`StatsPlots.jl`](https://github.com/JuliaPlots/StatsPlots.jl) provides handy methods to visualise a distribution. 
 * `plot(dist,func)`: plot the probability density function (or probability mass function) of a distribution
 * `scatter(dist, func)`: scatter plot of the density function
-* `bars(dist, func)`: bar plot of distribution
+* `bar(dist, func)`: bar plot of distribution
 
 where `func` can be 
 * `pdf`: probability density function (default choice)
 * `logpdf`: log probability density function, 
-* `cdf`: cumulative density function
+* `cdf`: cumulative distribution function
 
 Check the code below for an example. Note you can replace `Gamma` with any distribution of your choice.
 """

@@ -122,7 +122,7 @@ md"""
 
 
 
-!!! infor "Bayesian logistic regression"
+!!! info "Bayesian logistic regression"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(m_0^{\beta_0}, v_0^{\beta_0})\\
@@ -207,7 +207,7 @@ The procedure
 
 * starts with  initialising a `Turing` model with `missing` prediction targets ``\mathbf{y}_\ast``
 
-* then use either `predict()` or `generated_quantities()` to generate samples
+* then uses either `predict()` or `generated_quantities()` to generate samples
 """
 
 # ╔═╡ bea7b8a5-f20a-4de1-8358-8697dc525aa3
@@ -325,7 +325,7 @@ The two numerical features `Balance` and `Income` are with very different mean a
 
 It is generally a good idea to 
 
-* standardize them: zero mean and unit variance
+* standardise them: zero mean and unit variance
 
 
 By standardising the features

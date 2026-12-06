@@ -119,7 +119,7 @@ julia> Pluto.run()
   * then check the notes below for further details.
 ```
 begin
-	using Pluto, StatsPlots
+	using Turing, StatsPlots
 end
 ```
 """
@@ -226,7 +226,7 @@ where
 # ╔═╡ 8fbef2d5-9591-46fc-a35e-f44a0d492748
 md"""
 
-### [Auto-differentiation](https://turing.ml/dev/docs/using-turing/autodiff) backend
+### [Auto-differentiation](https://turinglang.org/docs/usage/automatic-differentiation/) backend
 """
 
 # ╔═╡ c8863691-ffdc-4629-b0b6-acd61d6d905f
@@ -236,16 +236,15 @@ Some MCMC algorithms such as Hamiltonian Monte Carlo (HMC) or No-U-Turn sampler 
 
 As shown in chapter 3, packages such as `ForwardDiff.jl` can automatically differentiate a Julia program. With the auto-differentiation (AD) packages serving as backends, `Turing` can compute the gradient automatically. Different backends and algorithms supported in `Turing.jl` include:
 - [ForwardDiff.jl](https://github.com/JuliaDiff/ForwardDiff.jl): forward-mode AD, the default backend
-- [Tracker.jl](https://github.com/FluxML/Tracker.jl): reverse-mode AD
-- [ReverseDiff.jl](https://github.com/JuliaDiff/ReverseDiff.jl): reverse-mode AD, has to be loaded explicitly (optional cache for some models)
-- [Zygote.jl](https://github.com/FluxML/Zygote.jl): reverse-mode AD, has to be loaded explicitly
+- [ReverseDiff.jl](https://github.com/JuliaDiff/ReverseDiff.jl): reverse-mode AD, has to be loaded explicitly (optional compiled tape for some models)
+- [Mooncake.jl](https://github.com/chalk-lab/Mooncake.jl): reverse-mode AD, has to be loaded explicitly
 """
 
 # ╔═╡ fefbf8e9-8920-4555-87bc-daf2e2a231f1
 md"""
-By default, `Turing` uses `ForwardDiff`. One can change the AD backend by `setadbackend(:backend)`, e.g. `setadbackend(:forwarddiff)`, `setadbackend(:tracker)`, `setadbackend(:reversediff)`, or `setadbackend(:zygote)`.
+By default, `Turing` uses `ForwardDiff`. One can change the AD backend with the sampler's `adtype` keyword, e.g. `NUTS(; adtype=AutoForwardDiff())`, `NUTS(; adtype=AutoReverseDiff())` (after `using ReverseDiff`), or `NUTS(; adtype=AutoMooncake())` (after `using Mooncake`).
 
-As a rule of thumb, use forward-mode AD for models with few parameters (say less than 50) and reverse-mode AD for models with many parameters. If you use reverse-mode AD, in particular with Tracker or Zygote, you should avoid
+As a rule of thumb, use forward-mode AD for models with few parameters (say less than 50) and reverse-mode AD for models with many parameters. If you use reverse-mode AD, in particular with ReverseDiff, you should avoid
     loops and use vectorised operations.
 """
 

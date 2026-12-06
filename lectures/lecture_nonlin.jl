@@ -180,10 +180,10 @@ md"""
 
 ## Higher orders?
 
-For example, ``p`` order poly-nomial
+For example, ``p`` order polynomial
 
 ```math
-h(x) = w_0 + w_1 x + w_2 x^2 +\ldots + w_p w^p
+h(x) = w_0 + w_1 x + w_2 x^2 +\ldots + w_p x^p
 ```
 * still free lunch: regress with a ``n\times (p+1)`` matrix
 
@@ -250,7 +250,7 @@ md"""
 # ╔═╡ 229067db-2b1c-44e8-bb9a-ffa5d944738f
 md"""
 
-Some popular basis in the machine-learning community
+Some popular bases in the machine-learning community
 
 * radial basis function (RBF):
 ```math
@@ -485,7 +485,7 @@ md"""
 
 Since the model is still linear, we can reuse the Bayesian linear regression model 
 
-!!! infor "Bayesian linear regression"
+!!! info "Bayesian linear regression"
 	```math
 	\begin{align}
 	\text{Priors: }\;\;\;\;\;\;\beta_0 &\sim \mathcal{N}(0, v_0^{\beta_0})\\
@@ -536,7 +536,7 @@ For our regression problem,
 * since ``\lambda`` is a positive real value, we impose ``\texttt{HalfCauchy}(1)`` hyperprior
 
 
-!!! infor "Hierarchical Bayesian linear regression"
+!!! info "Hierarchical Bayesian linear regression"
 	```math
 	\begin{align}
 	\text{Hyper-prior: }\;\;\;\;\;\;\;\lambda  &\sim \texttt{HalfCauchy}(1.0)  \\
@@ -651,7 +651,7 @@ md"""
 
 **Regularisation effect**
 
-As discussed before, the zero mean Gaussian prior **shrink** the posterior towards zero
+As discussed before, the zero mean Gaussian prior **shrinks** the posterior towards zero
 
 We compare ``L_1`` norms of ``\boldsymbol{\beta}``
 ```math
@@ -681,7 +681,7 @@ md"""
 # ╔═╡ 100d76d5-61ed-4e78-8103-a450b3834647
 md"""
 
-* it can be observed that only ``\beta_8, \beta_9, \beta_{11}, \beta_{12}`` (``>0.6``), which corresponds to the 8-th, 9-th, 11-th and 12-th observations' basis functionsare non-zeros
+* it can be observed that only ``\beta_8, \beta_9, \beta_{11}, \beta_{12}`` (``>0.6``), which correspond to the 8-th, 9-th, 11-th and 12-th observations' basis functions are non-zero
 
 """
 
@@ -714,11 +714,11 @@ md"""
 
 ## Why Bayesian works: ensemble learning
 
-Bayesian make prediction
+Bayesian makes predictions
 
 ```math
 \begin{align}
-p(\mu_\ast |\mathbf{x}_\ast, \mathcal{D}) &= \int p(\mu_\ast|\boldsymbol{\beta}, \mathbf{x}_\ast)p(\boldsymbol{\beta}|\mathcal{D}) \mathrm{d}\boldsymbol{\beta}\\
+\mathbb{E}[\mu_\ast |\mathbf{x}_\ast, \mathcal{D}] &= \int \boldsymbol{\phi}_\ast^\top \boldsymbol{\beta}\, p(\boldsymbol{\beta}|\mathcal{D}) \mathrm{d}\boldsymbol{\beta}\\
 &\approx \frac{1}{R} \sum_{r=1}^R \boldsymbol{\phi}_\ast^\top \boldsymbol{\beta}^{(r)},
 \end{align}
 ```

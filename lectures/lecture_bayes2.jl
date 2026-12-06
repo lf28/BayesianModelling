@@ -3,7 +3,7 @@
 
 #> [frontmatter]
 #> title = "Bayesian inference 2"
-#> description = "Priors: why they are useful and how to choose them, and predictive distributions"
+#> description = "Priors: why they are useful and how to choose them, and conjugate priors"
 
 using Markdown
 using InteractiveUtils
@@ -114,7 +114,7 @@ md"""
 
 * ##### known as regularisation effects in machine learning
   * prevents overfitting
-  * priors contains information from the unseen data 
+  * priors contain information from the unseen data 
 
 """
 
@@ -205,7 +205,7 @@ md"""
 
 * ##### posterior distribution is of the same form as prior
   * we will see an example soon
-* ##### *benefits:* computational cheap and simple 
+* ##### *benefits:* computationally cheap and simple 
   * as the posterior will be of the closed form (usually)
   * the inference/computation is just updating prior parameters
 
@@ -219,7 +219,7 @@ md"""
 ```math
 \Large p(\theta) = \texttt{Beta}(\theta; a_0, b_0) = \frac{1}{\text{B}(a_0, b_0)} \theta^{a_0-1}(1-\theta)^{b_0-1},
 ```
-* ``a_0,b_0 >0`` are the prior's parameter 
+* ``a_0,b_0 >0`` are the prior's parameters 
 * and ``B(a_0,b_0)``, the beta function, is a normalising constant for the Beta distribution: 
 
 * *i.e.* ``\mathrm{B}(a_0, b_0) = \int \theta^{a_0-1}(1-\theta)^{b_0-1}\mathrm{d}\theta``. 
@@ -232,7 +232,7 @@ aside(tip(md"""
 
 Unfortunately, conjugate priors only exist in some very simple Bayesian models
 * not that important for the practical sense
-* but provides us insights into the purpose of priors
+* but provide us insights into the purpose of priors
 """))
 
 # ╔═╡ 5aaf5221-e77b-4339-95c5-dc21bd815fc3
@@ -258,7 +258,7 @@ md"""
 let
     plot(Beta(1, 1), xlims=[0, 1], ylim=[0, 3], xlabel=L"\theta", ylabel=L"p(\theta)", label=L"\texttt{Beta}(a_0=1,b_0=1)", linewidth=2, legend=:outerright, size=(600, 300))
     plot!(Beta(0.5, 0.5), xlims=[0, 1], ylim=[0, 3], label=L"\texttt{Beta}(a_0=.5,b_0=.5)", linewidth=2)
-    plot!(Beta(5, 5), xlims=[0, 1], ylim=[0, 3], label=L"\texttt{Beta}(a_0=2,b_0=2)", linewidth=2)
+    plot!(Beta(5, 5), xlims=[0, 1], ylim=[0, 3], label=L"\texttt{Beta}(a_0=5,b_0=5)", linewidth=2)
     plot!(Beta(5, 2), xlims=[0, 1], ylim=[0, 3], label=L"\texttt{Beta}(a_0=5,b_0=2)", linewidth=2)
     plot!(Beta(2, 5), xlims=[0, 1], ylim=[0, 3], label=L"\texttt{Beta}(a_0=2,b_0=5)", linewidth=2)
 end
@@ -269,7 +269,7 @@ md"""
 
 
 > #### A coin 🪙 is tossed 10 times. 
-> * ##### the tossing results are recorded:  $\mathcal D=\{1, 1, 1, 0, 1, 0, 1, 1, 1, 0\}$; 7 out of 10 are heads
+> * ##### the tossing results are recorded:  $\mathcal D=\{1, 0, 0, 1, 1, 1, 1, 1, 1, 0\}$; 7 out of 10 are heads
 
 
 """
@@ -288,12 +288,12 @@ md"""
 p(\mathcal{D}|\theta) = \prod_i p(d_i|\theta) =\theta^{\sum_n d_n} (1-\theta)^{N-\sum_n d_n} = \theta^{N_h} (1-\theta)^{N-N_h}
 ```
 
-* assume ``n`` independent Bernoulli trial
+* assume ``n`` independent Bernoulli trials
 * ``N_h = \sum_i d_i`` is the total number of heads observed in the ``N`` tosses.
 
 
 
-#### Apply Baye's rule, the posterior is still of a Beta form (therefore, the **conjugacy**)
+#### Apply Bayes' rule, the posterior is still of a Beta form (therefore, the **conjugacy**)
 
 ```math
 \large
@@ -307,9 +307,9 @@ p(\theta|\mathcal D) = \texttt{Beta}(\theta; a_N, b_N) = \frac{1}{\text{B}(a_N, 
 
 # ╔═╡ e2673877-6536-4670-b5b7-b84c36503512
 Foldable(
-    "Details about Beta-Binomial model's conjugacy",
+    "Details about Beta-Bernoulli model's conjugacy",
     md"
-Apply Baye's rule, we have 
+Apply Bayes' rule, we have 
 
 ```math
 \large\begin{align}
@@ -320,7 +320,7 @@ p(\theta|\mathcal D) &\propto p(\theta) p(\mathcal D|\theta) \\
 \end{align} 
 ```
 where ``a_N= a_0 + N_h`` and ``b_N = b_0 + N - N_h``.
-Next we needs to normalise the non-normalised posterior to find the exact posterior distribution. The normalising constant is:
+Next we need to normalise the non-normalised posterior to find the exact posterior distribution. The normalising constant is:
 
 $$\int_{0}^1 \theta^{a_N -1}(1-\theta)^{b_N -1} d\theta$$
 
@@ -374,7 +374,7 @@ md"""
 ## Remarks
 
 
-#### Conjugate priors makes the computation simple:
+#### Conjugate priors make the computation simple:
 
 $$\large a_N= a_0+ N_h\;\; b_N= b_0+N_t.$$ 
 
@@ -383,7 +383,7 @@ $$\large a_N= a_0+ N_h\;\; b_N= b_0+N_t.$$
 
 
 
-#### Conjugate priors makes interpretation easy:
+#### Conjugate priors make interpretation easy:
 
 * ##### ``a_N`` and ``b_N`` are the posterior counts of the heads and tails
 
@@ -403,7 +403,7 @@ md"""
 * **informative** prior and 
 * **non-informative** prior.
 
-**Non-informative** prior, as the name suggests, contains no information in the prior and *let the data speak to itself*
+**Non-informative** prior, as the name suggests, contains no information in the prior and *lets the data speak for itself*
 
 * for our coin-flipping case, a possible choice is a flat uniform prior: *i.e.* ``p(\theta) \propto 1`` when ``\theta\in[0,1]``. 
 
@@ -437,7 +437,7 @@ nh, nt= 7, 3
 plot(Beta(1+7,1+3), lw=2,xlabel=L"\theta", ylabel="density", label=L"\texttt{Beta}(1+7,1+3)", title="Posteriors with different priors",legend=:topleft)
 plot!(Beta(2+7,2+3), lw=2,label= L"\texttt{Beta}(2+7,2+3)")
 plot!(Beta(3+7,3+3), lw=2,label= L"\texttt{Beta}(3+7,3+3)")
-plot!(Beta(5+7,5+3), lw=2,label= L"\texttt{Beta}(5+3,5+3)")
+plot!(Beta(5+7,5+3), lw=2,label= L"\texttt{Beta}(5+7,5+3)")
 vline!([mean(Beta(5+7, 5+3))], color=4, ls=:dash, lw=2, label="")
 vline!([mean(Beta(1+7, 1+3))], color=1, ls=:dash, lw=2, label="")
 vline!([mean(Beta(2+7, 2+3))], color=2, ls=:dash, lw=2, label="")
@@ -543,7 +543,7 @@ md"""
 
 $\large\phi\triangleq 1/\sigma^2$ 
 
-* ##### a conjugate prior for ``\phi`` is Gamma distribution
+* ##### a conjugate prior for ``\phi`` is a Gamma distribution
   * note that Gamma distributions have support on the positive real line which is required here
 
 
@@ -573,7 +573,7 @@ $\large\phi\triangleq 1/\sigma^2$
 
 ```math
 \large
-p(\phi; a_0, b_0) = \texttt{Gamma}(\phi; a_0, b_0)=\frac{b_0^{a_0}}{\Gamma(b_0)} \phi^{a_0-1} e^{-b_0\phi}.
+p(\phi; a_0, b_0) = \texttt{Gamma}(\phi; a_0, b_0)=\frac{b_0^{a_0}}{\Gamma(a_0)} \phi^{a_0-1} e^{-b_0\phi}.
 ```
 
 * we will interpret ``a_0``, ``b_0`` in a bit
@@ -635,7 +635,7 @@ Foldable(
 &= \phi^{a_N-1} e^{- b_N \phi}, 
 \end{align}
 ```
-where ``a_n= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.`` Note this is a unnormalised Gamma distribution (whose normalising constant can be read off directly from a Gamma distribution), therefore 
+where ``a_N= a_0 +\frac{N}{2}, \;\;b_N = b_0 + \frac{\sum_{n} (d_n- \mu)^2}{2}.`` Note this is an unnormalised Gamma distribution (whose normalising constant can be read off directly from a Gamma distribution), therefore 
 
 
 $$p(\phi|\mathcal D)= \text{Gamma}(a_N, b_N).$$
@@ -673,7 +673,7 @@ gaussian_data
 
 # ╔═╡ 83586a99-02e5-42e3-83b2-2d90d3d3e396
 md"""
-* a vague Gamma prior with ``a_0=b_0=0.5``; 
+* a vague Gamma prior with ``a_0=b_0=1``; 
 
 * and the posterior is ``\texttt{Gamma}(a_0+ 100/2, b_0+ \texttt{sse}/2)`` 
 """
@@ -712,7 +712,7 @@ d_n \sim \mathcal N(\mu, 1/\phi);
 p(\mathcal D|\mu, \phi) = \prod_{n=1}^N p(d_n|\mu, \phi) = \prod_{n=1}^N \mathcal N(d_n; \mu, 1/\phi) .
 ```
 
-By Baye's rule, the posterior
+By Bayes' rule, the posterior
 
 ```math
 
