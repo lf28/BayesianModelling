@@ -11,7 +11,8 @@
 # 2. Exports them with PlutoSliderServer. Notebook states are cached in site/cache/ (keyed by the
 #    notebook's content), so only changed notebooks run again; an interrupted build resumes.
 # 3. Records, per notebook, the number of errored cells (site/build/status.tsv).
-# 4. Writes site/_site/: each notebook's .jl, .html and .plutostate, and README.md.
+# 4. site/build_index.jl writes site/_site/: the home page, and each notebook's .jl, .html and .plutostate
+#    (Pluto's frontend served from the site), then checks the links.
 #
 # site/build, site/cache, site/_site and site/.pluto-env are gitignored.
 
@@ -33,7 +34,8 @@ end
 is_notebook(path) = startswith(readline(path), "### A Pluto.jl notebook ###")
 
 # notebooks kept in the repository but not published (no longer used in the course)
-const UNPUBLISHED = ["exercise/exercise1.jl"]
+# (index.jl was the home page before site/build_index.jl wrote one)
+const UNPUBLISHED = ["exercise/exercise1.jl", "index.jl"]
 
 # Only notebooks committed to git are published (an untracked draft stays private).
 function find_notebooks()
@@ -89,6 +91,7 @@ function stage(notebooks)
 	for (root, _, files) in walkdir(BUILD), f in files
 		rel = relpath(joinpath(root, f), BUILD)
 		stem, ext = splitext(rel)
+		startswith(rel, "pluto_frontend") && continue
 		ext in (".jl", ".html", ".plutostate", ".errors") && rel != "worker.jl" && !(stem in keep) && rm(joinpath(root, f))
 	end
 	write(joinpath(BUILD, "sources.tsv"), join(notebooks .* "\t" .* notebooks, "\n") * "\n")
@@ -148,28 +151,30 @@ function write_status(notebooks)
 	print(read(joinpath(BUILD, "status.tsv"), String))
 end
 
-function assemble(notebooks)
-	rm(OUT; force = true, recursive = true)
-	mkpath(OUT)
-	missing_pages = String[]
-	for nb in notebooks
-		stem = splitext(nb)[1]
-		mkpath(dirname(joinpath(OUT, nb)))
-		cp(joinpath(REPO, nb), joinpath(OUT, nb))          # the notebook file ("Edit or run this notebook")
-		for ext in (".html", ".plutostate")
-			src = joinpath(BUILD, stem * ext)
-			isfile(src) ? cp(src, joinpath(OUT, stem * ext)) : push!(missing_pages, stem * ext)
-		end
-	end
-	cp(joinpath(REPO, "README.md"), joinpath(OUT, "README.md"))
-	isempty(missing_pages) || println("not exported: ", join(missing_pages, ", "))
-	println("wrote $OUT")
+# a copy of the installed Pluto's frontend, served by the site instead of cdn.jsdelivr.net (unreliable in
+# some countries); the exports must come from the same Pluto version (the cluster uses the same manifest)
+function copy_pluto_frontend()
+	julia = julia_cmd()
+	pluto_dir = readchomp(`$julia --project=$ENV_DIR -e 'import Pluto; print(pkgdir(Pluto))'`)
+	pluto_version = readchomp(`$julia --project=$ENV_DIR -e 'import Pluto; print(Pluto.PLUTO_VERSION)'`)
+	target = joinpath(BUILD, "pluto_frontend")
+	rm(target; force = true, recursive = true)
+	cp(joinpath(pluto_dir, "frontend-dist"), target)
+	chmod(target, 0o755; recursive = true)          # package files are read-only
+	write(joinpath(target, "PLUTO_VERSION"), pluto_version)
 end
+
+include(joinpath(SITE_DIR, "build_index.jl"))
 
 function deploy(notebooks)
 	bad = [nb for nb in notebooks if errors_of(nb) != 0]
 	if !isempty(bad) && !("--force" in ARGS)
 		error("not deploying: errored or missing notebooks: $(join(bad, ", ")) (see site/build/status.tsv; --force to deploy anyway)")
+	end
+	linkcheck = joinpath(BUILD, "linkcheck.txt")
+	problems = isfile(linkcheck) ? strip(read(linkcheck, String)) : "site/_site was not built"
+	if !isempty(problems) && !("--force" in ARGS)
+		error("not deploying: the link check reports problems (site/build/linkcheck.txt; --force to deploy anyway):\n$problems")
 	end
 	dirty = readchomp(`git -C $REPO status --porcelain --untracked-files=no`)
 	isempty(dirty) || println("note: the repository has uncommitted changes; the site is built from the working tree")
@@ -194,6 +199,7 @@ else
 		stage(notebooks)
 		"--hpc" in ARGS ? export_on_hpc(notebooks) : export_here(notebooks)
 	end
+	("--assemble" in ARGS && isdir(joinpath(BUILD, "pluto_frontend"))) || copy_pluto_frontend()
 	write_status(notebooks)
-	assemble(notebooks)
+	build_index(BUILD, OUT, notebooks)
 end

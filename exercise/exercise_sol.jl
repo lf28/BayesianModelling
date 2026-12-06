@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Exercise: solution"
+#> description = "Worked solutions to the exercise"
+
 using Markdown
 using InteractiveUtils
 

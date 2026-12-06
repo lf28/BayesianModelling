@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Non-linear models"
+#> description = "Non-linear regression and classification by basis expansion, and automatic relevance determination"
+
 using Markdown
 using InteractiveUtils
 

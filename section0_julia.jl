@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Introduction to Julia"
+#> description = "Installing Julia and Pluto, and the basics of the Julia language"
+
 using Markdown
 using InteractiveUtils
 
@@ -60,9 +64,10 @@ md"""
 ## Install `Julia`
 
 
-Install Julia (1.8 over greater)
-* Download and install Julia by following the instructions at [https://julialang.org/downloads/](https://julialang.org/downloads/).
-* Choose the latest stable version 
+Install Julia (1.13 or greater) with `juliaup`, Julia's official installer, following the instructions at [https://julialang.org/install/](https://julialang.org/install/):
+* Windows: install Julia from the Microsoft Store, or run `winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore` in a terminal
+* macOS and Linux: run `curl -fsSL https://install.julialang.org | sh` in a terminal
+* `juliaup` keeps Julia up to date: run `juliaup update` to install a new release
 
 
 """
@@ -165,7 +170,7 @@ It is recommended that you use Pluto notebook to interact with Julia. To install
 
 * Step 1: Install `Pluto.jl`; 
 ```juliarepl
-julia> Using Pkg
+julia> using Pkg
 julia> Pkg.add("Pluto")
 ```
 

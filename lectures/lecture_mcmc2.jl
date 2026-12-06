@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "MCMC 2"
+#> description = "Gibbs sampling and Hamiltonian Monte Carlo compared on a benchmark, and chain diagnostics"
+
 using Markdown
 using InteractiveUtils
 

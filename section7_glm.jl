@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian generalised linear models"
+#> description = "A recap of frequentist GLMs, Bayesian GLMs and Bayesian Poisson regression"
+
 using Markdown
 using InteractiveUtils
 

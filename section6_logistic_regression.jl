@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian logistic regression"
+#> description = "Frequentist and Bayesian logistic regression, their predictions compared, and a real-world example"
+
 using Markdown
 using InteractiveUtils
 

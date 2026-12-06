@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian inference 3"
+#> description = "Bayesian prediction: computing predictive distributions, and model checks"
+
 using Markdown
 using InteractiveUtils
 

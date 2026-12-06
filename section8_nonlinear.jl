@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian non-linear models"
+#> description = "Non-linear regression and classification by basis expansion, and Bayesian sparse models"
+
 using Markdown
 using InteractiveUtils
 

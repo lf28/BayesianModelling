@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian linear regression"
+#> description = "From frequentist to Bayesian linear regression, implemented in Turing.jl"
+
 using Markdown
 using InteractiveUtils
 

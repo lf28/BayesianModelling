@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian logistic regression"
+#> description = "Binary classification with logistic regression: frequentist plug-in and Bayesian predictions"
+
 using Markdown
 using InteractiveUtils
 

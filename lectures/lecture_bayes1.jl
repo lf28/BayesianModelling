@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian inference 1"
+#> description = "Coin flipping: the frequentist approach (MLE, confidence intervals) and the Bayesian approach"
+
 using Markdown
 using InteractiveUtils
 

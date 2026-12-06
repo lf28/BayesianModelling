@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian computation: MCMC"
+#> description = "Monte Carlo estimation and MCMC: Metropolis-Hastings, Gibbs and Hamiltonian samplers, and MCMC diagnostics"
+
 using Markdown
 using InteractiveUtils
 

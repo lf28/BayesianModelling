@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian inference 2"
+#> description = "Priors: why they are useful and how to choose them, and predictive distributions"
+
 using Markdown
 using InteractiveUtils
 

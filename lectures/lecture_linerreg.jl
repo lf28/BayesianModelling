@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian linear regression"
+#> description = "Bayesian linear regression: conjugate analysis, shrinkage, robust regression, and models in Turing.jl"
+
 using Markdown
 using InteractiveUtils
 

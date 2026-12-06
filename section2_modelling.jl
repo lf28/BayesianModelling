@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian modelling"
+#> description = "Choosing priors, variants of the likelihood model, and checking models with predictive checks"
+
 using Markdown
 using InteractiveUtils
 

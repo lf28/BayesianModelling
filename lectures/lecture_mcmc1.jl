@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "MCMC 1"
+#> description = "Why Bayesian computation is hard, Monte Carlo estimation, and Metropolis-Hastings sampling"
+
 using Markdown
 using InteractiveUtils
 

@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Introduction to Turing.jl"
+#> description = "Probabilistic programming with Turing.jl: coin flipping and the seven scientists revisited, with predictive checks"
+
 using Markdown
 using InteractiveUtils
 
@@ -60,9 +64,8 @@ md"""
 ## Install Julia and `Turing.jl`
 
 
-Install Julia (1.8 over greater)
-* If you have not yet done so, download and install Julia by following the instructions at [https://julialang.org/downloads/](https://julialang.org/downloads/).
-* Choose either the latest stable version or a long-term support version
+Install Julia (1.13 or greater)
+* If you have not yet done so, install Julia as explained in [Introduction to Julia](./section0_julia.html)
 
 Add relevant packages by using Julia's package manager
 * Step 1: Open the Julia Command-Line 
@@ -77,8 +80,8 @@ $ julia
   (_)     | (_) (_)    |
    _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
   | | | | | | |/ _` |  |
-  | | |_| | | | (_| |  |  Version 1.8.0 (2022-08-17)
- _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org/ release
+  | | |_| | | | (_| |  |  Version 1.13.4 (2026-11-13)
+ _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org release
 |__/                   |
 
 julia> 
@@ -87,14 +90,14 @@ julia>
   
 * Step 2: Install `Turing.jl` (and other packages if needed) by using Julia's package manager
 ```juliarepl
-julia> Using Pkg
+julia> using Pkg
 julia> Pkg.add("Turing")
 ```
 
-* Step 3: you can now add `Turing` and start using it with the command line interface (not recommended; check Pluto's instructions below for details)
+* Step 3: you can now load `Turing` and start using it with the command line interface (not recommended; check Pluto's instructions below for details)
 
 ```juliarepl
-julia> add Turing
+julia> using Turing
 ```
 
 """
@@ -107,7 +110,7 @@ It is recommended that you run `Turing` models in your browser rather than Julia
 
 * Step 1: Install `Pluto.jl`; 
 ```juliarepl
-julia> Using Pkg
+julia> using Pkg
 julia> Pkg.add("Pluto")
 ```
 

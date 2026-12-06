@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Introduction"
+#> description = "Bayesian inference as belief update: Bayes' theorem and graphical models"
+
 using Markdown
 using InteractiveUtils
 

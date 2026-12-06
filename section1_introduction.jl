@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "An overview of Bayesian inference"
+#> description = "Bayes' theorem and the Bayesian inference procedure, with coin flipping and a multiple-parameter model"
+
 using Markdown
 using InteractiveUtils
 

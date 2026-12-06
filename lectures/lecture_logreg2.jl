@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Bayesian logistic regression with Turing"
+#> description = "Bayesian logistic regression with Turing.jl, on a toy dataset and a real-world one"
+
 using Markdown
 using InteractiveUtils
 

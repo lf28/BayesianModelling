@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Turing"
+#> description = "Probabilistic programming with Turing.jl: models, MCMC inference, diagnostics and predictive checks"
+
 using Markdown
 using InteractiveUtils
 
@@ -89,7 +93,7 @@ md"""
 ## Install Julia and `Turing.jl`
 
 
-Install Julia (1.8 over greater)
+Install Julia (1.13 or greater): see [Julia and Pluto](./lecture_julia.html)
 
 
 * install `Turing.jl` (and other packages if needed) by using Julia's package manager
@@ -98,10 +102,10 @@ julia> using Pkg
 julia> Pkg.add("Turing")
 ```
 
-* you can now add `Turing` and start using it with the command line interface (not recommended; check Pluto's instructions below for details)
+* you can now load `Turing` and start using it with the command line interface (not recommended; check Pluto's instructions below for details)
 
 ```juliarepl
-julia> add Turing
+julia> using Turing
 ```
 
 """
@@ -114,7 +118,7 @@ It is recommended that you run `Turing` models in your browser rather than Julia
 
 * Step 1: Install `Pluto.jl`; 
 ```juliarepl
-julia> Using Pkg
+julia> using Pkg
 julia> Pkg.add("Pluto")
 ```
 

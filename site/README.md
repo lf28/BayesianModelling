@@ -7,16 +7,27 @@ result to the `gh-pages` branch, which GitHub Pages serves (branch root).
 ```
 julia site/build_site.jl              # stage, export here (4 worker processes), write site/_site
 julia site/build_site.jl --hpc        # the same, exporting on the cluster: one Slurm task per notebook
-julia site/build_site.jl --assemble   # only rewrite site/_site from what is already exported
+julia site/build_site.jl --assemble   # only rewrite site/_site (home page, link check) from what is exported
 julia site/build_site.jl --deploy     # push site/_site to gh-pages (as one orphan commit)
 ```
 
-- **What is published**: every Pluto notebook committed to the repository (except Pluto's `* backup N.jl`
-  copies and those listed in `UNPUBLISHED` in `build_site.jl`), at the same path as its source: `lectures/lecture_turing.jl` becomes
-  `lectures/lecture_turing.html`. Each page is published with its `.plutostate` and its `.jl` file.
+- **What is published**: the notebooks listed on the home page, in `SECTIONS` at the top of
+  `site/build_index.jl` (Notes, Lecture slides, Exercise), each at the same path as its source:
+  `lectures/lecture_turing.jl` becomes `lectures/lecture_turing.html`, with its `.plutostate` and its
+  `.jl` file. Only notebooks committed to git are built; `UNPUBLISHED` in `build_site.jl` lists those
+  kept in the repository but not published. To add a notebook: commit it and add it to `SECTIONS`.
   Commit before deploying: the site is built from the working tree.
+- **Home page and page bar**: `site/build_index.jl` writes the home page (the CS3105 layout) and adds a
+  previous / all / next bar to every notebook page. Titles and descriptions come from each notebook's
+  frontmatter (Pluto's "Edit frontmatter" panel, or the `#>` lines at the top of the file).
+- **Pluto's frontend** (JavaScript, CSS) is served from the site (`pluto_frontend/`), not from
+  cdn.jsdelivr.net, which is unreliable in some countries.
+- **Link check**: after writing the site, the build checks that every link on the home page and every
+  relative link in a notebook reaches a page of the site, and that the home page and the published
+  notebooks agree. Problems are listed in `site/build/linkcheck.txt`.
 - **Errors**: `site/build/status.tsv` lists the number of errored cells per notebook. `--deploy`
-  refuses while any notebook has errored cells or was not exported (`--force` overrides).
+  refuses while any notebook has errored cells or was not exported, or the link check reports a
+  problem (`--force` overrides).
 - **Resumable**: notebook states are cached in `site/cache/` (on the cluster: `~/BM_site/cache`),
   keyed by the notebook's content, so only changed notebooks run again.
 - **Cluster** (`--hpc`): uses the ssh host `hpc` and the folder `~/BM_site` there; the job script is

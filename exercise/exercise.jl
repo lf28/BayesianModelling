@@ -1,6 +1,10 @@
 ### A Pluto.jl notebook ###
 # v1.0.4
 
+#> [frontmatter]
+#> title = "Exercise"
+#> description = "Practical questions on Bayesian inference, including Bayesian logistic and linear regression"
+
 using Markdown
 using InteractiveUtils
 
