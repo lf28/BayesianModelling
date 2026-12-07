@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><script type="importmap">{"imports":{"aVc6E":"./firebase-firestore.7f842f36.js","bEDS4":"./firebase-app.b603aaa4.js"}}</script><link rel="stylesheet" href="../pluto_frontend/editor.c7bb3e0f.css"><link rel="stylesheet" href="../pluto_frontend/editor.9a2507c4.css"><script type="module" src="../pluto_frontend/frontend.fde26c1f.js"></script>
+    <meta name="viewport" content="width=device-width">
+    <meta charset="utf-8">
+
+    <title>Bayesian logistic regression</title>
+<meta name="description" content='Binary classification with logistic regression: frequentist plug-in and Bayesian predictions'>
+<meta property='og:type' content='article'>
+<meta property='og:title' content='Bayesian logistic regression'>
+<meta property='og:description' content='Binary classification with logistic regression: frequentist plug-in and Bayesian predictions'>
+
+<meta name="pluto-insertion-spot-meta">
+
+
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="white">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a2928">
+    <meta name="color-scheme" content="light dark">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="../pluto_frontend/favicon-16x16.fe7feca6.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../pluto_frontend/favicon-32x32.4cb27571.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../pluto_frontend/favicon-96x96.d3e6b4f5.png">
+    <link rel="pluto-external-source" id="pluto-logo-big" href="../pluto_frontend/logo.103597bc.svg">
+    <link rel="pluto-external-source" id="pluto-logo-small" href="../pluto_frontend/favicon_unsaturated.9ed3a6f6.svg">
+
+    <script defer="">console.log("Pluto.jl, by Fons van der Plas (https://github.com/fonsp), Mikołaj Bochenski (https://github.com/malyvsen), Michiel Dral (https://github.com/dralletje), Παναγιώτης (Panagiotis) Γεωργακόπουλος (https://github.com/pankgeorg), Paul Berg (https://github.com/Pangoraw) and friends 🌈");</script>
+
+    <script src="../pluto_frontend/editor.2f9fc277.js" defer=""></script>
+
+    <!-- This doesn't do anything unless activated, and it makes sure parcel bundles this -->
+    <script id="iframe-resizer-content-window-script" src="../pluto_frontend/editor.7a04a462.js" crossorigin="anonymous" defer=""></script>
+
+    <link rel="stylesheet" href="../pluto_frontend/editor.f6933b66.css" type="text/css">
+
+    <meta rel="pluto-cdn-root" href="../pluto_frontend/">
+    <script data-pluto-file="launch-parameters">
+window.pluto_notebook_id = undefined;
+window.pluto_isolated_cell_ids = undefined;
+window.pluto_notebookfile = "lecture_logreg1.jl";
+window.pluto_disable_ui = true;
+window.pluto_slider_server_url = undefined;
+window.pluto_binder_url = "https://mybinder.org/v2/gh/fonsp/pluto-on-binder/v1.1.0";
+window.pluto_statefile = "lecture_logreg1.plutostate";
+window.pluto_preamble_html = undefined;
+window.pluto_recording_url = undefined;
+window.pluto_recording_audio_url = undefined;
+</script>
+
+<meta name="pluto-insertion-spot-parameters">
+
+    <script src="../pluto_frontend/editor.b0fac59d.js" type="module" defer=""></script>
+    <script src="../pluto_frontend/frontend.ae6e0116.js"></script>
+
+    <link rel="pluto-external-source" id="vmsg-wasm" href="../pluto_frontend/vmsg.56bb9389.wasm">
+    <!-- This script will be enabled by JS after the notebook has initialized to prevent taking up bandwidth during the initial load. -->
+    <link rel="pluto-external-source" id="MathJax-script" href="../pluto_frontend/tex-svg-full.b78c0ac1.js" type="text/javascript">
+    
+    
+<link rel="preload" as="fetch" href="lecture_logreg1.plutostate" crossorigin>
+
+<meta name="pluto-insertion-spot-preload">
+
+</head>
+
+<body class="no-MαθJax">
+    <div style="min-height:100vh;display:flex">
+        <pluto-editor class="loading fullscreen" translate="no">
+            <progress style="filter:grayscale()" class="statefile-fetch-progress delete-me-when-live" max="100"></progress>
+        </pluto-editor>
+    </div>
+
+
+
+<style>
+	.bm-nav { position: fixed; left: 16px; bottom: 16px; z-index: 1000; display: flex; gap: 4px; align-items: center;
+		font: 600 14px/1.2 system-ui, sans-serif; background: rgba(255, 255, 255, 0.94); border: 1px solid #d5d9e0;
+		border-radius: 999px; padding: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+	.bm-nav a, .bm-nav span { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: #00539b; white-space: nowrap; }
+	.bm-nav a:hover { background: #e6eef7; }
+	.bm-nav span { color: #b4b9c2; }
+	.bm-nav .all { border-left: 1px solid #d5d9e0; border-right: 1px solid #d5d9e0; border-radius: 0; }
+	@media (prefers-color-scheme: dark) {
+		.bm-nav { background: rgba(24, 28, 37, 0.94); border-color: #2a2f3a; }
+		.bm-nav a { color: #7fb3e8; }
+		.bm-nav a:hover { background: #1c2738; }
+		.bm-nav span { color: #555b66; }
+		.bm-nav .all { border-color: #2a2f3a; }
+	}
+	@media print { .bm-nav { display: none; } }
+</style>
+<nav class="bm-nav"><a href="lecture_linerreg.html" title="8: Bayesian linear regression">← Lecture 8</a><a class="all" href="../index.html#lectures" title="All slides">☰ All slides</a><a href="lecture_logreg2.html" title="10: Bayesian logistic regression with Turing">Lecture 10 →</a></nav>
+</body></html>
