@@ -1049,7 +1049,7 @@ let
 	p2 = plot(chain_too_big[:θ₁][:, 1], title="ess=$(ess[2])", label="")
 	p3 = plot(chain_mh[:θ₁][:, 1], title="ess=$(ess[3])", label="")
 	p4 = plot(chain_ideal[:θ₁][:, 1], title="ess=$(ess[4])", label="")
-	Plots.plot(p1, p2, p3, p4)
+	Plots.plot(p1, p2, p3, p4, xlabel="Iteration", ylabel=L"\theta_1")
 end
 
 # ╔═╡ 26e14cf7-4dd2-41ec-ac6e-a319d0e58f5b

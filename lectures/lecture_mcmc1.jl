@@ -895,10 +895,11 @@ Nevertheless, not ideal but it kinda works
 # ╔═╡ 87461e6b-9759-4a8c-b10f-d56caa8cc576
 let
 	density(naive_chain[:θA], lw=2, label="MCMC " *L"P(\theta_A|\mathcal{D})", legend=:topleft)
-	density!(naive_chain[:θB], lw=2, label="MCMC " *L"P(\theta_A|\mathcal{D})")
+	density!(naive_chain[:θB], lw=2, label="MCMC " *L"P(\theta_B|\mathcal{D})")
 	
 	plot!(Beta(Nₕ₁+1, N₁ - Nₕ₁+1), lw=1.5, lc=1, ls=:dash, label=L"P(\theta_A|\mathcal{D})")
 	plot!(Beta(Nₕ₂+1, N₂ - Nₕ₂+1), lw=1.5, lc=2, ls=:dash, label=L"P(\theta_B|\mathcal{D})")
+	plot!(xlabel=L"\theta", ylabel="density", legend_title="")
 end
 
 # ╔═╡ e92c05b7-4282-417e-99d9-30809bebe9fb
@@ -1009,6 +1010,7 @@ let
 	
 	plot!(Beta(Nₕ₁+1, N₁ - Nₕ₁+1), lw=1.5, lc=1, ls=:dash, label="Exact "*L"P(\theta_A|\mathcal{D})")
 	plot!(Beta(Nₕ₂+1, N₂ - Nₕ₂+1), lw=1.5, lc=2, ls=:dash, label="Exact "*L"P(\theta_B|\mathcal{D})")
+	plot!(xlabel=L"\theta", ylabel="density", legend_title="")
 end
 
 # ╔═╡ c65841ca-bf38-48fe-a2b4-0f6e9b5fd874
