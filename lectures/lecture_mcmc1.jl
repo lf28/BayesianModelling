@@ -36,6 +36,29 @@ begin
 	Logging.disable_logging(Logging.Warn);
 end;
 
+# ╔═╡ 962a5fa5-67b9-4833-bccd-005bd018059d
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ 89f53893-93f1-49d3-b643-2aee7e6f4610
 TableOfContents()
 
@@ -826,7 +849,7 @@ spls, _, acc, accr = metropolis_sampler_two_sellers(ℓπ, 20000);
 naive_chain = SymChain(reshape(spls[:, 1000:1:end]', :, 1, 2), (Parameter(:θA), Parameter(:θB)));
 
 # ╔═╡ f162477e-0463-49d3-8acf-e06cefd7553a
-plot(naive_chain[iter=1:500])
+latex_labels(plot(naive_chain[iter=1:500]))
 
 # ╔═╡ a074f9da-e2dd-4e29-a6d0-2939fe244746
 md"""
@@ -845,7 +868,11 @@ md"""
 """
 
 # ╔═╡ a484bb4d-0dd9-4177-a123-ea2a54c3aa3c
-cornerplot(naive_chain, xlim=[0,1], ylim=[0,1])
+let
+	p = latex_labels(cornerplot(naive_chain))
+	# θ ∈ [0, 1]: the limits go on the axes that show θ (xlim and ylim in cornerplot would clip the histograms' counts too)
+	plot!(p[1], xlim=[0, 1]); plot!(p[2], xlim=[0, 1], ylim=[0, 1]); plot!(p[3], ylim=[0, 1])
+end
 
 # ╔═╡ 5345144e-7dab-4b6e-b591-6fac79ae93d4
 md"Marginal distributions ``P(\theta_A|\mathcal{D}), P(\theta_B|\mathcal{D})``
@@ -970,7 +997,7 @@ end;
 gaussian_chain = SymChain(reshape(spls_gaussian[:, 100:5:end]', :, 1, 2), (Parameter(:θA), Parameter(:θB)));
 
 # ╔═╡ 77865cbd-8ebd-440d-83fd-26f2f91fa76e
-plot(gaussian_chain)
+latex_labels(plot(gaussian_chain))
 
 # ╔═╡ 78f331f8-2607-4ed3-8fac-6ded7b575251
 let
@@ -3205,5 +3232,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─da7a35af-1f07-40a4-8257-a078545e23e6
 # ╠═cd0ab47e-4b0f-4240-93ae-81dad54209f3
 # ╠═df9a7d0c-ad9f-4829-8239-f8cc652771e7
+# ╟─962a5fa5-67b9-4833-bccd-005bd018059d
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

@@ -162,7 +162,7 @@ begin
 end;
 
 # ╔═╡ 5108a09d-05f6-4372-ae09-265a02caf7ec
-plot(cf_chain)
+latex_labels(plot(cf_chain))
 
 # ╔═╡ 23d2ed84-426d-45b2-8cab-81f27e0d5817
 summarystats(cf_chain) |> DataFrame
@@ -185,7 +185,7 @@ end
 begin
     cf_chain2 = sample(coin_flipping(coin_flip_data2), NUTS(), MCMCThreads(), 5000, 4)
     density(cf_chain2, fill=(0, 0.2))
-    density!(cf_chain, fill=(0, 0.1))
+    latex_labels(density!(cf_chain, fill=(0, 0.1)))
 end
 
 # ╔═╡ bf128db7-eaff-4d19-8d6b-32dea8f3bf8b

@@ -26,6 +26,29 @@ begin
 	using DataFrames
 end;
 
+# ╔═╡ a9481a2b-cb9e-486a-afd0-e279992b048a
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ ec23cd37-94df-489f-b892-24bffd755b50
 Logging.disable_logging(Logging.Warn);
 
@@ -415,7 +438,7 @@ In particular, we need to visually inspect the trace plot to spot any potential 
 """
 
 # ╔═╡ 4bb24996-24d0-4910-9996-83f0b34a005f
-plot(cf_chain)
+latex_labels(plot(cf_chain))
 
 # ╔═╡ 6f7ecf38-3017-408e-9a8a-6d218bddc2d1
 md"""
@@ -447,7 +470,7 @@ Recall that one can use `density()` to plot the density of an MCMC chain.
 # ╔═╡ 5678e483-1292-440d-83de-462cd249c511
 let
 	plot(Beta(8,4), fill=true, alpha=0.5, lw=2, label=L"\texttt{Beta}(8,4)")
-	density!(cf_chain, xlim=[0,1], legend=:topleft, w=2)
+	latex_labels(density!(cf_chain, xlim=[0,1], legend=:topleft, w=2))
 end
 
 # ╔═╡ 7c6e1185-4fe4-4d2b-9b0a-f6268a75b682
@@ -3643,5 +3666,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─9ac490e1-2b15-40f1-a07a-543ce9dd95be
 # ╠═5202ef8d-dcd5-4882-a18e-b1d2d4769387
 # ╠═645b1343-6717-4920-a319-d9da7e14b29f
+# ╟─a9481a2b-cb9e-486a-afd0-e279992b048a
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

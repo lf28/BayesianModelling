@@ -452,7 +452,7 @@ md"""
 """
 
 # ╔═╡ 4bb24996-24d0-4910-9996-83f0b34a005f
-plot(cf_chain)
+latex_labels(plot(cf_chain))
 
 # ╔═╡ 6f7ecf38-3017-408e-9a8a-6d218bddc2d1
 md"""
@@ -483,7 +483,7 @@ $$p(\theta|\mathcal D) = \texttt{Beta}(8,4).$$
 # ╔═╡ 5678e483-1292-440d-83de-462cd249c511
 let
 	plot(Beta(8,4), fill=true, alpha=0.5, lw=2, label=L"\texttt{Beta}(8,4)")
-	density!(cf_chain, xlim=[0,1], legend=:topleft, w=2)
+	latex_labels(density!(cf_chain, xlim=[0,1], legend=:topleft, w=2))
 end
 
 # ╔═╡ 8853c2c8-5ff5-4cab-a580-cc5396510c3e
@@ -494,7 +494,7 @@ let
 	cf_model_new = coin_flipping(new_data;)
 
 	chain_new = sample(cf_model_new, HMC(0.1, 10), MCMCThreads(), 5000, 3)
-	plot(chain_new)
+	latex_labels(plot(chain_new))
 	# describe(chain_new)
 end
 
