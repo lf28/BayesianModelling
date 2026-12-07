@@ -26,6 +26,29 @@ begin
     Logging.disable_logging(Logging.Info)
 end;
 
+# ╔═╡ aa8e40a5-f69a-4713-af13-f034b8a2c5fb
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ 05ebaf87-5cb4-4bc9-b9ba-1e37e5055fe6
 using Turing
 
@@ -568,7 +591,7 @@ chain_linreg_ = let names = [:σ², :intercept, :CRIM, :RM, :AGE, :DIS]
 end
 
 # ╔═╡ bd5ecc25-0334-4535-aa36-bea10f4bf57b
-plot(chain_linreg_)
+latex_labels(plot(chain_linreg_))
 
 # ╔═╡ 16369fee-c289-43c3-990b-6b9827492bad
 summarystats(chain_linreg_)
@@ -4182,5 +4205,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═e7b1b340-18e7-4bda-a71c-abcde393556f
 # ╟─bd5ecc25-0334-4535-aa36-bea10f4bf57b
 # ╠═16369fee-c289-43c3-990b-6b9827492bad
+# ╟─aa8e40a5-f69a-4713-af13-f034b8a2c5fb
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

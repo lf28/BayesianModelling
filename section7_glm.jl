@@ -21,6 +21,29 @@ begin
 	using Logging; Logging.disable_logging(Logging.Warn);
 end;
 
+# ╔═╡ dfd66b12-54b3-4f41-bb8f-c4b49fa82276
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ 52431ba0-762b-42d4-ab91-148998c90600
 begin
 	using CSV
@@ -366,7 +389,7 @@ The inference results look similar to the frequentist method. However, the poste
 Turing.summarystats(chain_poisson_cuckoo)
 
 # ╔═╡ fd583678-f289-4075-9dee-8bdd334ce17f
-plot(chain_poisson_cuckoo)
+latex_labels(plot(chain_poisson_cuckoo))
 
 # ╔═╡ 6456936d-423e-4c56-931e-15e23fcbd82d
 md"""
@@ -3414,5 +3437,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─4ab38b80-0bae-4ea5-a109-3a88556daac5
 # ╟─6ae3eb45-9577-4bfe-8363-0b3c47bd0421
 # ╟─9d2d1c39-6c64-4deb-a2ef-dbbfbfd88323
+# ╟─dfd66b12-54b3-4f41-bb8f-c4b49fa82276
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

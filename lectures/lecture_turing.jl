@@ -23,6 +23,29 @@ begin
 	using Logging; 
 end;
 
+# ╔═╡ 261f6041-359a-408b-bb81-597fc613e401
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ a2dded6e-44b0-4cbd-8422-065ae870d880
 using PlutoTeachingTools
 
@@ -636,7 +659,7 @@ md"""
 Turing.summarystats(seven_sci_chain)
 
 # ╔═╡ a0671aeb-32dc-42f1-919f-a32f1c365a9a
-plot(seven_sci_chain)
+latex_labels(plot(seven_sci_chain))
 
 # ╔═╡ c266890f-da07-44be-b98f-cc129463ca6c
 density(seven_sci_chain[:μ], fill=(0, 0.2), label="", xlabel=L"\mu", ylabel="density", title="Posterior "*L"p(\mu|\mathcal{D})")
@@ -3718,5 +3741,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─9ac490e1-2b15-40f1-a07a-543ce9dd95be
 # ╠═5202ef8d-dcd5-4882-a18e-b1d2d4769387
 # ╠═645b1343-6717-4920-a319-d9da7e14b29f
+# ╟─261f6041-359a-408b-bb81-597fc613e401
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

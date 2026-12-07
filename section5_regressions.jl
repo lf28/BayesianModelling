@@ -25,6 +25,29 @@ begin
 	using Logging; Logging.disable_logging(Logging.Warn);
 end;
 
+# ╔═╡ 4caf6937-d3df-4c52-9edc-87dd7fda3b26
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ c1026d6b-4e2e-4045-923e-eb5886b45604
 TableOfContents()
 
@@ -771,7 +794,7 @@ Turing.summarystats(chain_adv) |> DataFrame
 md"As can be seen from the summary, the Bayesian results are very similar to the Frequentists again: the posterior means are close to the OLS estimators. By checking the posterior's 95% credible intervals, we can conclude again newspaper (with a 95% credible interval between -0.013 and 0.011) is not an effective method, which is in agreement with the frequentist's result. The trace and density plots of the posterior samples are listed below for reference."
 
 # ╔═╡ b1f6c262-1a2d-4973-bd1a-ba363bcc5c41
-plot(chain_adv)
+latex_labels(plot(chain_adv))
 
 # ╔═╡ 659a3760-0a18-4a95-8168-fc6ca237c4d5
 md"""
@@ -913,8 +936,7 @@ Turing.summarystats(chain2)
 
 # ╔═╡ 29175b82-f208-4fcf-9704-4a1996cc6e3c
 begin
-	# chain2_ = replacenames(chain2, Dict("β₀" => L"\beta_0", "β₁" => L"\beta_1"))
-	plot(chain2)
+	latex_labels(plot(chain2))
 end
 
 # ╔═╡ 05b90ddb-8479-4fbf-a469-d5b0bf4a91c8
@@ -4228,5 +4250,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─9fdaefb8-28b4-4b70-8412-1275dc1ed224
 # ╟─139b5acb-c938-4fc9-84a5-fdcbd697b9da
 # ╟─969df742-bc8a-4e89-9e5e-62cb9e7c2215
+# ╟─4caf6937-d3df-4c52-9edc-87dd7fda3b26
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

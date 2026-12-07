@@ -26,6 +26,29 @@ begin
 	using Logging; Logging.disable_logging(Logging.Info);
 end;
 
+# ╔═╡ 4dbd4c7f-86fe-4727-8038-97379dba9748
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ 8daf0123-b22e-4cda-8eec-7cad3484c8e0
 TableOfContents()
 
@@ -976,7 +999,7 @@ end;
 
 # ╔═╡ d2942c05-7a61-4e78-84c0-8acb05ad79bc
 begin
-	plot(chain_mh)
+	latex_labels(plot(chain_mh))
 end
 
 # ╔═╡ 3157973e-f1a1-4ac3-88c7-9c073dfc849c
@@ -1030,14 +1053,14 @@ let
 end
 
 # ╔═╡ 26e14cf7-4dd2-41ec-ac6e-a319d0e58f5b
-plot(chain_too_small)
+latex_labels(plot(chain_too_small))
 
 # ╔═╡ 7d4706f8-6938-4241-8bbb-f1779119422c
 summarystats(chain_too_small)
 
 # ╔═╡ 07b89981-22f5-4b61-af4f-d5fda6ef9a83
 let
-	plot(chain_too_big)
+	latex_labels(plot(chain_too_big))
 end
 
 # ╔═╡ 83926597-ac50-4f7b-9e6d-84bad3ac129f
@@ -1181,7 +1204,7 @@ end
 let
 	gr()
 
-	FlexiChains.Plots.traceplot(gibbs_chain)
+	latex_labels(FlexiChains.Plots.traceplot(gibbs_chain))
 end
 
 # ╔═╡ 60afbdbf-6e83-44e2-99ed-2d64e339b0d9
@@ -1289,13 +1312,13 @@ end;
 # ╔═╡ d6805966-deee-4db1-b9c4-66820e05ef91
 let
 	gr()
-	FlexiChains.Plots.traceplot(chain_mh_mix)
+	latex_labels(FlexiChains.Plots.traceplot(chain_mh_mix))
 end
 
 # ╔═╡ 160f5345-a517-4b52-972c-bafdf4972835
 let
 	gr()
-	FlexiChains.Plots.traceplot(chain_hmc_mix)
+	latex_labels(FlexiChains.Plots.traceplot(chain_hmc_mix))
 end
 
 # ╔═╡ ad463d15-aa9b-4c43-8732-d23a7a920f5f
@@ -3824,5 +3847,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─94d47c8a-0f84-4c67-853b-f7e4a71cc90f
 # ╟─8cf9b88b-e17c-445a-9ebe-449d45c9c3cc
 # ╟─27c4c76b-65d8-40cb-89f3-fc42c4a6848e
+# ╟─4dbd4c7f-86fe-4727-8038-97379dba9748
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

@@ -26,6 +26,29 @@ begin
 	using Logging; Logging.disable_logging(Logging.Info);
 end;
 
+# ╔═╡ a3286db1-ce3d-4eda-b939-36e7de210f64
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ 8daf0123-b22e-4cda-8eec-7cad3484c8e0
 TableOfContents()
 
@@ -1299,13 +1322,13 @@ end
 # ╔═╡ 52b29fcc-c534-4bba-866a-e7622c5a5e11
 begin
 	chain_mh = to_chain(mh_samples_parallel[2001:end, :, :], [:θ₁, :θ₂])
-	plot(chain_mh)
+	latex_labels(plot(chain_mh))
 end
 
 # ╔═╡ cca21050-aa12-4bb7-bcb1-918d94aa0bec
 begin
 	# for cleaner visualisation, plot with 1000 samples (every 8th iteration of the 4 chains)
-	cornerplot(chain_mh[iter=1:8:2000], size=(400,400))
+	latex_labels(cornerplot(chain_mh[iter=1:8:2000], size=(400,400)))
 end
 
 # ╔═╡ be3c585b-425b-4995-b2bc-ae7bb33d6bad
@@ -1607,10 +1630,10 @@ begin
 end;
 
 # ╔═╡ d6805966-deee-4db1-b9c4-66820e05ef91
-FlexiChains.Plots.traceplot(chain_mh_mix)
+latex_labels(FlexiChains.Plots.traceplot(chain_mh_mix))
 
 # ╔═╡ 160f5345-a517-4b52-972c-bafdf4972835
-FlexiChains.Plots.traceplot(chain_hmc_mix)
+latex_labels(FlexiChains.Plots.traceplot(chain_hmc_mix))
 
 # ╔═╡ ad463d15-aa9b-4c43-8732-d23a7a920f5f
 begin
@@ -4166,5 +4189,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─94d47c8a-0f84-4c67-853b-f7e4a71cc90f
 # ╟─8cf9b88b-e17c-445a-9ebe-449d45c9c3cc
 # ╟─27c4c76b-65d8-40cb-89f3-fc42c4a6848e
+# ╟─a3286db1-ce3d-4eda-b939-36e7de210f64
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

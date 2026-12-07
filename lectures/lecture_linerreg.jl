@@ -39,6 +39,29 @@ begin
     Logging.disable_logging(Logging.Warn)
 end;
 
+# ╔═╡ 18663ece-948b-4f38-86ce-16b154b37dce
+# GR's Computer Modern font has no Unicode subscripts or superscripts, and draws θ as ϑ: this writes
+# parameter names such as θ₁, σ² and β₀ in a plot's titles and axis labels in LaTeX
+function latex_labels(plt)
+	greek = Dict('α' => "\\alpha", 'β' => "\\beta", 'γ' => "\\gamma", 'θ' => "\\theta", 'λ' => "\\lambda",
+		'μ' => "\\mu", 'π' => "\\pi", 'σ' => "\\sigma", 'τ' => "\\tau")
+	sub, sup = Dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789")), Dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+	function tex(s)
+		g, rest = haskey(greek, first(s)) ? (greek[first(s)], s[nextind(s, 1):end]) : ("", s)
+		lo, hi = filter(c -> haskey(sub, c), rest), filter(c -> haskey(sup, c), rest)
+		return "\$" * g * (isempty(lo) ? "" : "_{" * map(c -> sub[c], lo) * "}") *
+			(isempty(hi) ? "" : "^{" * map(c -> sup[c], hi) * "}") * "\$"
+	end
+	fix(t) = replace(t, r"[αβγθλμπστ][₀-₉]*[⁰¹²³⁴-⁹]*|[₀-₉]+[⁰¹²³⁴-⁹]*|[⁰¹²³⁴-⁹]+" => tex)
+	for sp in plt.subplots
+		sp[:title] = fix(sp[:title])
+		for ax in (sp[:xaxis], sp[:yaxis])
+			ax[:guide] = fix(ax[:guide])
+		end
+	end
+	return plt
+end
+
 # ╔═╡ c1026d6b-4e2e-4045-923e-eb5886b45604
 TableOfContents()
 
@@ -1116,7 +1139,7 @@ ENV["GKS_ENCODING"] = "utf-8" # Allows the use of unicode characters in Plots.jl
 begin
 	ENV["GKS_ENCODING"] = "utf-8" # Allows the use of unicode characters in Plots.jl
 	gr()
-	plot(chain_sim_data, fmt=:svg)
+	latex_labels(plot(chain_sim_data, fmt=:svg))
 end
 
 # ╔═╡ ba598c45-a76e-41aa-bfd6-a64bb6cea875
@@ -1157,8 +1180,7 @@ md"""
 
 # ╔═╡ ab77aef9-920c-423a-9ce0-2b5adead1b7f
 begin
-    # chain_sim_data_ = replacenames(chain_sim_data, Dict("β₀" => L"\beta_0", "σ²" => L"\sigma^2"))
-    density(chain_sim_data)
+    latex_labels(density(chain_sim_data))
 end
 
 # ╔═╡ b1d7e28a-b802-4fa1-87ab-7df3369a468a
@@ -1353,8 +1375,7 @@ md"
 
 # ╔═╡ b1f6c262-1a2d-4973-bd1a-ba363bcc5c41
 let
-    # chain_adv_ = replacenames(chain_adv, Dict("σ²" => L"\sigma^2"))
-    plot(chain_adv)
+    latex_labels(plot(chain_adv))
 end
 
 # ╔═╡ 659a3760-0a18-4a95-8168-fc6ca237c4d5
@@ -5554,5 +5575,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═c5ff903e-d220-4e0a-901b-acdece61e465
 # ╠═d8dae6b8-00fb-4519-ae45-36d36a9c90bb
 # ╟─969df742-bc8a-4e89-9e5e-62cb9e7c2215
+# ╟─18663ece-948b-4f38-86ce-16b154b37dce
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
